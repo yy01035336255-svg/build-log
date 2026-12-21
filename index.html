@@ -302,11 +302,11 @@ button{font-family:inherit}
   var REFRESH_MS = 10 * 60 * 1000;
 
   var $ = function (id) { return document.getElementById(id); };
-  var nf = new Intl.NumberFormat("ar-EG");
-  var rtf = new Intl.RelativeTimeFormat("ar-EG", { numeric: "auto" });
-  var dayFmt = new Intl.DateTimeFormat("ar-EG", { weekday: "long", day: "numeric", month: "long" });
-  var monthFmt = new Intl.DateTimeFormat("ar-EG", { month: "short", year: "numeric" });
-  var clockFmt = new Intl.DateTimeFormat("ar-EG", { hour: "numeric", minute: "2-digit" });
+  var nf = new Intl.NumberFormat("ar-EG-u-nu-latn");
+  var rtf = new Intl.RelativeTimeFormat("ar-EG-u-nu-latn", { numeric: "auto" });
+  var dayFmt = new Intl.DateTimeFormat("ar-EG-u-nu-latn", { weekday: "long", day: "numeric", month: "long" });
+  var monthFmt = new Intl.DateTimeFormat("ar-EG-u-nu-latn", { month: "short", year: "numeric" });
+  var clockFmt = new Intl.DateTimeFormat("ar-EG-u-nu-latn", { hour: "numeric", minute: "2-digit" });
 
   var ICONS = {
     push: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>',
