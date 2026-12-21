@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>يوسف · سجل بناء حي</title>
-<meta name="description" content="سجل بناء حي: مستودعات يوسف على GitHub وآخر ما دفعه إليها، يُقرأ مباشرة من GitHub API ويتحدّث لوحده." />
+<title>يوسف · سجل البناء ولوحة التحكم</title>
+<meta name="description" content="سجل بناء حي ولوحة تحكم: مستودعات يوسف على GitHub، وآخر نشاطه، وإدارة مشاريعه من المتصفح بتوكن بيقعد عنده بس." />
 <meta name="color-scheme" content="dark" />
+<meta name="referrer" content="no-referrer" />
 <meta name="theme-color" content="#07090d" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="يوسف · سجل بناء حي" />
@@ -225,12 +226,135 @@ button{font-family:inherit}
   html{scroll-behavior:auto}
 }
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+
+/* ============================================================
+   لوحة التحكم: تابات، كروت، فورمات، صفوف
+   ============================================================ */
+.tabs{
+  display:flex;gap:6px;margin:20px 0 0;padding:5px;border:1px solid var(--line);
+  border-radius:999px;background:rgba(10,14,20,.85);position:sticky;top:8px;z-index:6;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+.tab{
+  flex:1 1 0;padding:9px 12px;border:0;border-radius:999px;background:transparent;
+  color:var(--muted);font-size:14px;font-weight:600;cursor:pointer;transition:background .18s,color .18s;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+}
+.tab:hover{color:var(--text)}
+.tab.is-on{background:var(--surface-hi);color:var(--text)}
+.tab .dot{width:6px;height:6px;border-radius:50%;background:var(--muted-dim)}
+.tab .dot.on{background:var(--accent)}
+
+.section{scroll-margin-top:78px}
+.card{
+  padding:16px;border:1px solid var(--line);border-radius:var(--radius);
+  background:var(--surface);box-shadow:var(--shadow);
+}
+.card + .card{margin-top:12px}
+.card-title{margin:0 0 12px;font-size:15.5px;font-weight:700;display:flex;align-items:center;gap:8px}
+.card-title .muted-line{margin:0}
+.muted-line{margin:0;color:var(--muted);font-size:13.5px}
+.panel-grid{display:grid;grid-template-columns:1fr;gap:0}
+
+.field{display:flex;flex-direction:column;gap:6px;margin:0 0 12px}
+.field:last-child{margin-bottom:0}
+.field label{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:8px;justify-content:space-between}
+.field .hint{font-size:11.5px;color:var(--muted-dim);font-family:var(--mono);direction:ltr}
+.input{
+  width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);
+  background:var(--bg-soft);color:var(--text);font-family:inherit;font-size:14px;line-height:1.5;
+  transition:border-color .16s,background .16s;
+}
+.input::placeholder{color:var(--muted-dim)}
+.input:focus{border-color:rgba(45,212,191,.5);outline:none;background:#0b1016}
+.input[dir="ltr"]{text-align:left}
+textarea.input{min-height:120px;resize:vertical}
+textarea.code{
+  font-family:var(--mono);font-size:13px;line-height:1.65;direction:ltr;text-align:left;
+  min-height:300px;white-space:pre;overflow:auto;tab-size:2;
+}
+select.input{appearance:none;background-image:linear-gradient(180deg,transparent,transparent);cursor:pointer}
+.row2{display:grid;grid-template-columns:1fr;gap:0 12px}
+@media (min-width:640px){.row2{grid-template-columns:1fr 1.4fr}}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:4px}
+.btn-sm{padding:6px 11px;font-size:12.5px;border-radius:10px}
+.btn-danger{color:#ffd9d6;border-color:rgba(255,123,114,.35);background:rgba(255,123,114,.08)}
+.btn-danger:hover{background:rgba(255,123,114,.16);border-color:rgba(255,123,114,.5)}
+.btn:disabled{opacity:.55;cursor:default}
+.check{display:flex;align-items:center;gap:9px;margin:2px 0 14px;font-size:13.5px;color:var(--muted);cursor:pointer}
+.check input{width:16px;height:16px;accent-color:var(--accent)}
+
+.status{font-size:12.5px;color:var(--muted)}
+.status.ok{color:#9ff2e6}
+.status.bad{color:#ffb4ae}
+
+.steps{margin:0 0 4px;padding-inline-start:22px;font-size:14px;color:var(--muted);line-height:1.8}
+.steps li{margin:8px 0}
+.steps b{color:var(--text);font-weight:600}
+.steps ul{margin:6px 0 0;padding-inline-start:18px;font-size:13.5px}
+.steps ul li{margin:3px 0}
+.steps code{font-family:var(--mono);font-size:12.5px;background:rgba(255,255,255,.05);padding:1px 6px;border-radius:6px;direction:ltr;display:inline-block}
+.steps a{color:#d7fff8;border-bottom:1px solid rgba(45,212,191,.35)}
+.steps a:hover{border-bottom-color:var(--accent)}
+
+.warn{
+  display:flex;gap:10px;margin:14px 0;padding:12px 14px;border-radius:12px;
+  border:1px solid rgba(255,212,121,.3);background:rgba(255,212,121,.07);
+  color:#ffe6b0;font-size:13.5px;line-height:1.7;
+}
+.warn svg{width:18px;height:18px;flex:0 0 auto;margin-top:3px}
+details.more{margin:12px 0 0;font-size:13.5px;color:var(--muted)}
+details.more summary{cursor:pointer;color:var(--muted);font-size:13px}
+details.more summary:hover{color:var(--text)}
+
+.chip{
+  display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;
+  font-size:12px;border:1px solid var(--line);background:rgba(255,255,255,.02);color:var(--muted);
+  white-space:nowrap;
+}
+.chip.ok{color:#9ff2e6;border-color:rgba(45,212,191,.35);background:var(--accent-soft)}
+.chip.priv{color:#ffd479;border-color:rgba(255,212,121,.28);background:rgba(255,212,121,.08)}
+.chip.bad{color:#ffb4ae;border-color:rgba(255,123,114,.3);background:rgba(255,123,114,.08)}
+.chip.run{color:#b9c4ff;border-color:rgba(139,157,255,.3);background:rgba(139,157,255,.08)}
+
+.list{display:flex;flex-direction:column;gap:8px}
+.row{
+  display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid var(--line-soft);
+  border-radius:12px;background:rgba(255,255,255,.015);
+}
+.row .grow{min-width:0;flex:1 1 auto}
+.row .nm{
+  font-family:var(--mono);font-size:13.5px;color:#eaf4ff;direction:ltr;text-align:right;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.row .sub{font-size:11.5px;color:var(--muted-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .btn{flex:0 0 auto}
+@media (max-width:559px){
+  .row{flex-wrap:wrap}
+  .row .grow{flex:1 1 100%}
+}
+
+.tree{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
+.file-chip{
+  font-family:var(--mono);font-size:12px;direction:ltr;cursor:pointer;
+  color:#c3cfdd;border-color:var(--line);background:rgba(255,255,255,.03);
+}
+.file-chip:hover{border-color:#2a3644;color:var(--text);background:rgba(255,255,255,.06)}
+.tree-empty{font-size:12.5px;color:var(--muted-dim)}
+
+.notice{
+  padding:12px 14px;border-radius:12px;border:1px solid rgba(255,123,114,.32);
+  background:rgba(255,123,114,.06);color:#ffd9d6;font-size:13.5px;
+}
+.notice b{display:block;margin-bottom:2px}
+.notice .actions{margin-top:10px}
+
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="hero">
-    <span class="eyebrow"><span class="live-dot" aria-hidden="true"></span> سجل بناء حي · يُقرأ مباشرة من GitHub</span>
+    <span class="eyebrow"><span class="live-dot" aria-hidden="true"></span> سجل بناء حي · ولوحة تحكم · من غير سيرفر</span>
 
     <div class="identity">
       <img class="avatar" id="avatar" alt="" width="74" height="74" loading="eager" />
@@ -260,26 +384,177 @@ button{font-family:inherit}
     </div>
   </header>
 
-  <main>
-    <section class="section" id="projects" aria-labelledby="projects-title">
-      <div class="section-head">
-        <h2 id="projects-title">المستودعات<span class="count" id="repo-count" hidden></span></h2>
-        <p>مرتّبة بآخر تحديث</p>
-      </div>
-      <div class="repos" id="repo-list" aria-live="polite">
-        <div class="skel"></div><div class="skel"></div><div class="skel"></div>
-      </div>
-    </section>
+  <nav class="tabs" role="tablist" aria-label="أقسام الصفحة">
+    <button class="tab is-on" id="tab-log" type="button" role="tab" aria-selected="true" aria-controls="view-log">السجل</button>
+    <button class="tab" id="tab-panel" type="button" role="tab" aria-selected="false" aria-controls="view-panel"><span class="dot" id="tab-dot" aria-hidden="true"></span>لوحة التحكم</button>
+  </nav>
 
-    <section class="section" id="activity" aria-labelledby="activity-title">
-      <div class="section-head">
-        <h2 id="activity-title">آخر النشاط</h2>
-        <p>من الأحدث للأقدم</p>
+  <main>
+    <div id="view-log" role="tabpanel" aria-labelledby="tab-log">
+      <section class="section" id="projects" aria-labelledby="projects-title">
+        <div class="section-head">
+          <h2 id="projects-title">المستودعات<span class="count" id="repo-count" hidden></span></h2>
+          <p>مرتّبة بآخر تحديث</p>
+        </div>
+        <div class="repos" id="repo-list" aria-live="polite">
+          <div class="skel"></div><div class="skel"></div><div class="skel"></div>
+        </div>
+      </section>
+
+      <section class="section" id="activity" aria-labelledby="activity-title">
+        <div class="section-head">
+          <h2 id="activity-title">آخر النشاط</h2>
+          <p>من الأحدث للأقدم</p>
+        </div>
+        <div id="feed" aria-live="polite">
+          <div class="skel"></div>
+        </div>
+      </section>
+    </div>
+
+    <div id="view-panel" role="tabpanel" aria-labelledby="tab-panel" hidden>
+      <section class="section" aria-labelledby="auth-title">
+        <div class="section-head">
+          <h2 id="auth-title">الربط بـ GitHub</h2>
+          <p>التوكن في متصفحك بس</p>
+        </div>
+        <div id="auth-box" aria-live="polite">
+          <div class="card"><p class="muted-line">جارٍ التحميل…</p></div>
+        </div>
+      </section>
+
+      <div id="panel" hidden>
+        <section class="section" aria-labelledby="p-repos-title">
+          <div class="section-head">
+            <h2 id="p-repos-title">المشاريع<span class="count" id="p-repo-count" hidden></span></h2>
+            <p>عام وخاص</p>
+          </div>
+          <div class="card">
+            <div class="field">
+              <label for="repo-filter">بحث</label>
+              <input class="input" id="repo-filter" type="search" placeholder="اسم المشروع…" autocomplete="off" />
+            </div>
+            <div class="list" id="p-repo-list" aria-live="polite"><p class="muted-line">جارٍ تحميل المشاريع…</p></div>
+            <div class="actions" style="margin-top:12px">
+              <button class="btn btn-sm" id="repos-refresh" type="button">تحديث القائمة</button>
+              <span class="status" id="repos-status"></span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">مشروع جديد</h3>
+            <form id="new-repo-form" novalidate>
+              <div class="field">
+                <label for="nr-name">اسم المشروع <span class="hint">my-project</span></label>
+                <input class="input" id="nr-name" dir="ltr" placeholder="my-new-project" autocomplete="off" required />
+              </div>
+              <div class="field">
+                <label for="nr-desc">وصف (اختياري)</label>
+                <input class="input" id="nr-desc" placeholder="إيه المشروع ده؟" autocomplete="off" />
+              </div>
+              <label class="check"><input type="checkbox" id="nr-private" /> <span>خاص (private) — أنا بس اللي أشوفه</span></label>
+              <div class="actions">
+                <button class="btn btn-primary" id="nr-submit" type="submit">إنشاء المشروع</button>
+                <span class="status" id="nr-status" aria-live="polite"></span>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="p-files-title">
+          <div class="section-head">
+            <h2 id="p-files-title">الملفات</h2>
+            <p>اقرأ وعدّل</p>
+          </div>
+          <div class="card">
+            <div class="field">
+              <label for="file-repo">المشروع</label>
+              <select class="input" id="file-repo"></select>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="file-branch">الفرع</label>
+                <input class="input" id="file-branch" dir="ltr" value="main" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="file-path">مسار الملف <span class="hint">src/app.js</span></label>
+                <input class="input" id="file-path" dir="ltr" placeholder="index.html" autocomplete="off" />
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn" id="file-browse" type="button">عرض الملفات</button>
+              <button class="btn btn-primary" id="file-open" type="button">افتح الملف</button>
+              <span class="status" id="file-status" aria-live="polite"></span>
+            </div>
+            <div class="tree" id="file-tree" hidden></div>
+
+            <div id="file-editor" hidden style="margin-top:16px">
+              <div class="field">
+                <label for="file-body">المحتوى <span class="hint" id="file-meta"></span></label>
+                <textarea class="input code" id="file-body" spellcheck="false" autocomplete="off"></textarea>
+              </div>
+              <div class="field">
+                <label for="file-msg">رسالة الحفظ</label>
+                <input class="input" id="file-msg" autocomplete="off" />
+              </div>
+              <div class="actions">
+                <button class="btn btn-primary" id="file-save" type="button">حفظ التغييرات</button>
+                <button class="btn" id="file-close" type="button">إغلاق</button>
+                <span class="status" id="file-save-status" aria-live="polite"></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="p-run-title">
+          <div class="section-head">
+            <h2 id="p-run-title">التشغيل (Actions)</h2>
+            <p>شغّل الـ workflows</p>
+          </div>
+          <div class="card">
+            <div class="row2">
+              <div class="field">
+                <label for="run-repo">المشروع</label>
+                <select class="input" id="run-repo"></select>
+              </div>
+              <div class="field">
+                <label for="run-ref">الفرع</label>
+                <input class="input" id="run-ref" dir="ltr" value="main" autocomplete="off" />
+              </div>
+            </div>
+            <h4 class="card-title" style="margin-top:4px">الـ workflows</h4>
+            <div class="list" id="workflow-list" aria-live="polite"><p class="muted-line">اختار مشروع…</p></div>
+            <h4 class="card-title" style="margin-top:18px">آخر التشغيلات</h4>
+            <div class="list" id="run-list" aria-live="polite"><p class="muted-line">—</p></div>
+            <div class="actions" style="margin-top:12px">
+              <button class="btn btn-sm" id="run-refresh" type="button">تحديث</button>
+              <span class="status" id="run-status" aria-live="polite"></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="p-pr-title">
+          <div class="section-head">
+            <h2 id="p-pr-title">طلبات الدمج والمشاكل</h2>
+            <p>المفتوحة</p>
+          </div>
+          <div class="card">
+            <div class="field">
+              <label for="pr-repo">المشروع</label>
+              <select class="input" id="pr-repo"></select>
+            </div>
+            <h4 class="card-title">طلبات الدمج</h4>
+            <div class="list" id="pr-list" aria-live="polite"><p class="muted-line">—</p></div>
+            <h4 class="card-title" style="margin-top:18px">المشاكل</h4>
+            <div class="list" id="issue-list" aria-live="polite"><p class="muted-line">—</p></div>
+            <div class="actions" style="margin-top:12px">
+              <button class="btn btn-sm" id="pr-refresh" type="button">تحديث</button>
+              <span class="status" id="pr-status" aria-live="polite"></span>
+            </div>
+          </div>
+        </section>
       </div>
-      <div id="feed" aria-live="polite">
-        <div class="skel"></div>
-      </div>
-    </section>
+    </div>
   </main>
 
   <footer class="footer">
@@ -663,9 +938,14 @@ button{font-family:inherit}
       '<button class="btn" type="button" onclick="location.reload()">إعادة المحاولة</button></div>';
   }
 
-  function stamp(at) {
-    var d = at ? new Date(at) : new Date();
-    $("updated").textContent = "آخر تحديث: " + clockFmt.format(d);
+  function stamp(at, stale) {
+    var el = $("updated");
+    if (stale) {
+      /* التحديث فشل: ما نكتبش وقت جديد على بيانات قديمة */
+      el.textContent = at ? "تعذّر التحديث · آخر نسخة من " + clockFmt.format(new Date(at)) : "تعذّر التحديث";
+      return;
+    }
+    el.textContent = "آخر تحديث: " + clockFmt.format(at ? new Date(at) : new Date());
   }
 
   /* ---------- التحميل ---------- */
@@ -710,16 +990,24 @@ button{font-family:inherit}
     ];
 
     return Promise.allSettled(jobs).then(function (res) {
-      state.at = Date.now();
+      var profileOk = res[0].status === "fulfilled";
       var reposOk = res[1].status === "fulfilled";
       var eventsOk = res[2].status === "fulfilled";
-      if (res[0].status === "fulfilled") renderProfile(state.profile);
+      var fresh = reposOk && eventsOk;
+      if (profileOk) renderProfile(state.profile);
       if (reposOk) renderRepos(state.repos); else if (!cached) renderError("repos", String(res[1].reason && res[1].reason.message));
-      if (eventsOk) { return buildFeed(state.events).then(function (items) { state.feed = items; renderFeed(items); }); }
-      if (!cached) renderError("feed", String(res[2].reason && res[2].reason.message));
-    }).then(function () {
-      if (state.repos && state.events) { saveCache(); }
-      stamp(state.at);
+      var feed;
+      if (eventsOk) {
+        feed = buildFeed(state.events).then(function (items) { state.feed = items; renderFeed(items); });
+      } else {
+        if (!cached) renderError("feed", String(res[2].reason && res[2].reason.message));
+        feed = Promise.resolve();
+      }
+      return feed.then(function () {
+        /* وقت "آخر تحديث" بيتحرّك بس لما الطلبات تنجح، عشان اللافتة ما تدّعيش تحديثًا حصل وهو فشل */
+        if (fresh) { state.at = Date.now(); saveCache(); }
+        stamp(state.at, !fresh);
+      });
     });
   }
 
@@ -734,5 +1022,658 @@ button{font-family:inherit}
   setInterval(function () { if (!document.hidden) load(); }, REFRESH_MS);
 })();
 </script>
+<script>
+/* ============================================================
+   لوحة التحكم — كله في المتصفح، مفيش سيرفر.
+
+   الأمان:
+   - التوكن بيتخزّن في localStorage بتاع المتصفح ده وبس.
+   - بيتبعت في هيدر Authorization لـ https://api.github.com وبس.
+   - مفيش أي طلب لأي سيرفر تاني، ومفيش لوج، ومفيش توكن في الـ URL.
+   - زرار «حذف التوكن» بيمسحه من المتصفح فورًا.
+   ============================================================ */
+(function () {
+  "use strict";
+
+  var API = "https://api.github.com";
+  var TOKEN_KEY = "buildlog.token.v1";
+
+  var $ = function (id) { return document.getElementById(id); };
+  var nf = new Intl.NumberFormat("ar-EG-u-nu-latn");
+  var rtf = new Intl.RelativeTimeFormat("ar-EG-u-nu-latn", { numeric: "auto" });
+
+  var TOKEN = null;
+  var ME = null;
+  var RATE = null;
+  var REPOS = [];
+  var CUR = null;
+  var connected = false;
+
+  /* ---------- أدوات ---------- */
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function num(n) { return nf.format(n || 0); }
+
+  function rel(iso) {
+    var then = new Date(iso).getTime();
+    if (!then) return "";
+    var diff = Math.round((then - Date.now()) / 1000);
+    var abs = Math.abs(diff);
+    if (abs < 60) return "الآن";
+    var units = [["year", 31536000], ["month", 2592000], ["week", 604800], ["day", 86400], ["hour", 3600], ["minute", 60]];
+    for (var i = 0; i < units.length; i++) {
+      if (abs >= units[i][1]) return rtf.format(Math.round(diff / units[i][1]), units[i][0]);
+    }
+    return rtf.format(Math.round(diff / 60), "minute");
+  }
+
+  function setStatus(id, text, kind) {
+    var el = $(id);
+    if (!el) return;
+    el.textContent = text || "";
+    el.className = "status" + (kind ? " " + kind : "");
+  }
+  function busy(btn, on) { if (btn) btn.disabled = !!on; }
+  function stampNow() {
+    return new Intl.DateTimeFormat("ar-EG-u-nu-latn", { hour: "numeric", minute: "2-digit" }).format(new Date());
+  }
+
+  function b64encode(str) {
+    var bytes = new TextEncoder().encode(str);
+    var bin = "";
+    for (var i = 0; i < bytes.length; i += 1) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+  function b64decode(b64) {
+    var bin = atob(String(b64 || "").replace(/\s+/g, ""));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  /* ---------- تخزين التوكن: المتصفح ده بس ---------- */
+  function readToken() {
+    try { return localStorage.getItem(TOKEN_KEY) || null; } catch (e) { return null; }
+  }
+  function writeToken(t) {
+    try {
+      if (t) localStorage.setItem(TOKEN_KEY, t);
+      else localStorage.removeItem(TOKEN_KEY);
+    } catch (e) { /* التخزين مقفول: التوكن هيفضل في الذاكرة بس */ }
+  }
+
+  /* ---------- نداء GitHub API (api.github.com وبس) ---------- */
+  function apiMessage(status, data) {
+    var m = (data && data.message) || "";
+    if (status === 401) return "التوكن مرفوض — غالبًا انتهت صلاحيته أو اتلغى. اعمل توكن جديد.";
+    if (status === 403) {
+      if (/rate limit/i.test(m)) return "وصلت لحد الطلبات المسموح في الساعة. استنى شوية.";
+      if (/scope|permission/i.test(m)) return "التوكن مش عنده الصلاحية دي. راجع صلاحيات التوكن على GitHub.";
+      return "مفيش صلاحية كافية على المشروع ده." + (m ? " (" + m + ")" : "");
+    }
+    if (status === 404) return "مش موجود، أو التوكن مش عنده صلاحية عليه.";
+    if (status === 409) return "الملف اتغيّر من مكان تاني — افتحه من جديد قبل الحفظ.";
+    if (status === 422) return "GitHub رفض الطلب: " + (m || "بيانات ناقصة أو غير صحيحة") + ".";
+    return m || ("فشل الطلب (HTTP " + status + ")");
+  }
+
+  function gh(path, opt) {
+    opt = opt || {};
+    var headers = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
+    if (TOKEN) headers.Authorization = "Bearer " + TOKEN;
+    if (opt.body) headers["Content-Type"] = "application/json";
+    return fetch(API + path, {
+      method: opt.method || "GET",
+      headers: headers,
+      body: opt.body ? JSON.stringify(opt.body) : undefined,
+      cache: "no-store",
+      credentials: "omit"
+    }).then(function (r) {
+      return r.text().then(function (txt) {
+        var data = null;
+        if (txt) { try { data = JSON.parse(txt); } catch (e) { data = null; } }
+        if (!r.ok) {
+          var err = new Error(apiMessage(r.status, data));
+          err.status = r.status;
+          err.data = data;
+          throw err;
+        }
+        return data;
+      });
+    });
+  }
+
+  function pathUrl(full, path, branch) {
+    var p = String(path || "").replace(/^\/+|\/+$/g, "");
+    var segs = p ? p.split("/").map(encodeURIComponent).join("/") : "";
+    return "/repos/" + full + "/contents/" + segs + (branch ? "?ref=" + encodeURIComponent(branch) : "");
+  }
+
+  /* ---------- واجهة الربط ---------- */
+  function stepsHtml() {
+    return '' +
+      '<ol class="steps">' +
+        '<li>افتح <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">صفحة إنشاء توكن جديد</a> (Fine-grained token).</li>' +
+        '<li>اكتب اسم للتوكن، مثل <code>youssef-panel</code>، واختار مدة صلاحية (٩٠ يوم كويسة للبداية).</li>' +
+        '<li><b>Repository access</b> → <b>All repositories</b> (عشان يشوف مشاريعك الخاصة كمان).</li>' +
+        '<li><b>Permissions</b> → <b>Repository permissions</b>، وحدّد:<ul>' +
+          '<li><b>Contents</b>: Read and write — قراءة وتعديل الملفات</li>' +
+          '<li><b>Administration</b>: Read and write — إنشاء مشروع جديد</li>' +
+          '<li><b>Actions</b>: Read and write — تشغيل الـ workflows</li>' +
+          '<li><b>Pull requests</b>: Read and write — قراءة طلبات الدمج</li>' +
+          '<li><b>Issues</b>: Read and write — قراءة المشاكل</li>' +
+          '<li><b>Metadata</b>: Read — بيتحدد لوحده</li>' +
+        '</ul></li>' +
+        '<li><b>Generate token</b> → انسخ التوكن (بيظهر مرة واحدة بس) → الصقه تحت.</li>' +
+      '</ol>';
+  }
+
+  function warnHtml() {
+    return '<div class="warn">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>' +
+      '<span><b>التوكن ده قوي زي كلمة السر.</b> أي حد ياخده يقدر يعدّل مشاريعك. ' +
+      'بيتخزّن في المتصفح ده بس، وبيتبعت لـ <span dir="ltr">api.github.com</span> وبس — مش لأي مكان تاني. ' +
+      'لو حسّيت إنه اتكشف، امسحه من <a href="https://github.com/settings/tokens" target="_blank" rel="noopener">إعدادات GitHub</a> فورًا (Delete / Revoke).</span>' +
+      '</div>';
+  }
+
+  function formHtml(label) {
+    return '<form id="token-form" novalidate>' +
+      '<div class="field">' +
+        '<label for="token-input">' + esc(label || "التوكن") + ' <span class="hint">ghp_… / github_pat_…</span></label>' +
+        '<input class="input" id="token-input" type="password" dir="ltr" autocomplete="off" spellcheck="false" placeholder="الصق التوكن هنا" />' +
+      '</div>' +
+      '<div class="actions">' +
+        '<button class="btn btn-primary" id="token-save" type="submit">حفظ وربط</button>' +
+        '<span class="status" id="token-status" aria-live="polite"></span>' +
+      '</div>' +
+    '</form>';
+  }
+
+  function renderAuth(state, err) {
+    var box = $("auth-box");
+    if (!box) return;
+
+    if (state === "checking") {
+      box.innerHTML = '<div class="card"><p class="muted-line">بنتحقق من التوكن…</p></div>';
+      return;
+    }
+
+    if (state === "connected" && ME) {
+      box.innerHTML = '<div class="card">' +
+        '<div class="actions" style="justify-content:space-between;margin:0">' +
+          '<div class="actions" style="margin:0">' +
+            '<span class="chip ok">متصل · <b dir="ltr">@' + esc(ME.login) + '</b></span>' +
+            (RATE ? '<span class="chip">طلبات متبقية: <span dir="ltr">' + num(RATE.remaining) + ' / ' + num(RATE.limit) + '</span></span>' : '') +
+          '</div>' +
+          '<div class="actions" style="margin:0">' +
+            '<button class="btn btn-sm" id="auth-recheck" type="button">تحديث</button>' +
+            '<button class="btn btn-sm" id="auth-replace" type="button">تغيير التوكن</button>' +
+            '<button class="btn btn-sm btn-danger" id="auth-forget" type="button">حذف التوكن</button>' +
+          '</div>' +
+        '</div>' +
+        '<p class="muted-line" style="margin-top:12px">التوكن متخزّن في المتصفح ده بس. الصلاحيات بتتحدد من GitHub — الصفحة بتستخدم اللي التوكن مسموح له وبس.</p>' +
+        '<details class="more"><summary>إزاي أعمل توكن جديد؟</summary>' + stepsHtml() + warnHtml() + '</details>' +
+      '</div>';
+      $("auth-recheck").addEventListener("click", function () { connect(true); });
+      $("auth-replace").addEventListener("click", function () { renderAuth("setup"); });
+      $("auth-forget").addEventListener("click", function () {
+        if (!confirm("هتمسح التوكن من المتصفح ده. تقدر ترجّعه في أي وقت بلصقه من جديد. نكمل؟")) return;
+        TOKEN = null; ME = null; RATE = null; REPOS = []; CUR = null; connected = false;
+        writeToken(null);
+        $("panel").hidden = true;
+        $("tab-dot").className = "dot";
+        renderAuth("setup");
+      });
+      return;
+    }
+
+    var errorBox = "";
+    if (err) {
+      errorBox = '<div class="notice" style="margin-bottom:14px"><b>مش قادر أتصل</b>' + esc(err.message || String(err)) +
+        '<div class="actions"><button class="btn btn-sm" id="auth-retry" type="button">جرّب تاني</button>' +
+        (TOKEN ? '<button class="btn btn-sm btn-danger" id="auth-forget2" type="button">امسح التوكن</button>' : '') +
+        '</div></div>';
+    }
+
+    var lead = (err && TOKEN)
+      ? "التوكن اللي محفوظ في المتصفح مرفوض. الصق توكن جديد تحت."
+      : "لوحة التحكم محتاجة توكن من GitHub. من غيره الصفحة بتفضل سجل قراءة زي ما هي.";
+
+    box.innerHTML = '<div class="card">' +
+      errorBox +
+      '<p class="muted-line" style="margin-bottom:14px">' + esc(lead) + '</p>' +
+      stepsHtml() +
+      warnHtml() +
+      formHtml("الصق التوكن") +
+      '<details class="more"><summary>بديل: توكن كلاسيكي (Classic token)</summary>' +
+        '<p class="muted-line">لو مش عايز fine-grained: افتح <a href="https://github.com/settings/tokens/new" target="_blank" rel="noopener">Tokens (classic)</a> واختار الصلاحيات ' +
+        '<code>repo</code> و <code>workflow</code>. وبس.</p>' +
+      '</details>' +
+    '</div>';
+
+    if ($("auth-retry")) $("auth-retry").addEventListener("click", function () { connect(true); });
+    if ($("auth-forget2")) $("auth-forget2").addEventListener("click", function () {
+      TOKEN = null; writeToken(null); renderAuth("setup");
+    });
+    var form = $("token-form");
+    if (form) form.addEventListener("submit", onTokenSubmit);
+  }
+
+  function onTokenSubmit(ev) {
+    ev.preventDefault();
+    var input = $("token-input");
+    var t = (input.value || "").trim();
+    if (!t) { setStatus("token-status", "الصق التوكن الأول.", "bad"); return; }
+    if (/\s/.test(t)) { setStatus("token-status", "التوكن فيه مسافات — اتأكد إنك نسخته كامل.", "bad"); return; }
+    if (!/^(gh[pousr]_|github_pat_)/.test(t)) {
+      setStatus("token-status", "ده مش شكل توكن GitHub (بيبدأ بـ ghp_ أو github_pat_).", "bad"); return;
+    }
+    input.value = "";
+    connect(false, t);
+  }
+
+  /* ---------- الربط والتحقق ---------- */
+  function connect(silent, freshToken) {
+    if (freshToken) TOKEN = freshToken;
+    if (!TOKEN) TOKEN = readToken();
+    if (!TOKEN) { renderAuth("setup"); return Promise.resolve(); }
+
+    connected = false;
+    if (!silent) renderAuth("checking");
+
+    return gh("/user").then(function (me) {
+      ME = me;
+      writeToken(TOKEN);
+      return gh("/rate_limit").then(function (r) { RATE = r && r.rate; }).catch(function () { RATE = null; });
+    }).then(function () {
+      connected = true;
+      $("tab-dot").className = "dot on";
+      renderAuth("connected");
+      $("panel").hidden = false;
+      return loadRepos().then(function () {
+        loadWorkflows();
+        loadPrs();
+      });
+    }).catch(function (e) {
+      connected = false;
+      ME = null;
+      if (e && e.status === 401) { TOKEN = null; writeToken(null); }
+      $("tab-dot").className = "dot";
+      $("panel").hidden = true;
+      renderAuth("setup", e);
+      return null;
+    });
+  }
+
+  /* ---------- المشاريع ---------- */
+  function loadRepos() {
+    $("p-repo-list").innerHTML = '<p class="muted-line">جارٍ تحميل المشاريع…</p>';
+    setStatus("repos-status", "");
+    return gh("/user/repos?per_page=100&sort=pushed&affiliation=owner").then(function (list) {
+      REPOS = (list || []).slice().sort(function (a, b) {
+        return new Date(b.pushed_at || b.updated_at) - new Date(a.pushed_at || a.updated_at);
+      });
+      renderRepos();
+      fillSelects();
+      setStatus("repos-status", "آخر تحديث " + stampNow(), "ok");
+    }).catch(function (e) {
+      $("p-repo-list").innerHTML = '<div class="notice"><b>مش قادر أجيب المشاريع</b>' + esc(e.message) + '</div>';
+      setStatus("repos-status", "", "bad");
+    });
+  }
+
+  function renderRepos() {
+    var box = $("p-repo-list");
+    var q = ($("repo-filter").value || "").trim().toLowerCase();
+    var count = $("p-repo-count");
+    count.hidden = false;
+    count.textContent = num(REPOS.length);
+
+    if (!REPOS.length) {
+      box.innerHTML = '<div class="empty"><h3>مافيش مشاريع لسه</h3><p>اعمل أول مشروع من الفورم اللي تحت — دقيقة واحدة.</p></div>';
+      return;
+    }
+    var list = REPOS.filter(function (r) {
+      return !q || r.name.toLowerCase().indexOf(q) >= 0 ||
+        (r.description || "").toLowerCase().indexOf(q) >= 0 ||
+        r.full_name.toLowerCase().indexOf(q) >= 0;
+    });
+    if (!list.length) {
+      box.innerHTML = '<p class="muted-line">مفيش نتائج للبحث ده.</p>';
+      return;
+    }
+    box.innerHTML = list.map(function (r) {
+      return '<div class="row">' +
+        '<div class="grow">' +
+          '<div class="nm">' + esc(r.name) + '</div>' +
+          '<div class="sub">' + (r.description ? esc(r.description) + " · " : "") + 'حُدِّث ' + esc(rel(r.pushed_at || r.updated_at)) + '</div>' +
+        '</div>' +
+        (r.private ? '<span class="chip priv">خاص</span>' : '<span class="chip">عام</span>') +
+        '<button class="btn btn-sm" type="button" data-pick="' + esc(r.full_name) + '">اختار</button>' +
+        '<a class="btn btn-sm" href="' + esc(r.html_url) + '" target="_blank" rel="noopener">فتح ↗</a>' +
+      '</div>';
+    }).join("");
+  }
+
+  function fillSelects() {
+    ["file-repo", "run-repo", "pr-repo"].forEach(function (id) {
+      var sel = $(id);
+      if (!sel) return;
+      var prev = sel.value;
+      sel.innerHTML = REPOS.map(function (r) {
+        return '<option value="' + esc(r.full_name) + '">' + esc(r.full_name) + (r.private ? " · خاص" : "") + '</option>';
+      }).join("") || '<option value="">— مفيش مشاريع —</option>';
+      if (prev && REPOS.some(function (r) { return r.full_name === prev; })) sel.value = prev;
+    });
+  }
+
+  function currentRepoName(full) {
+    var r = REPOS.filter(function (x) { return x.full_name === full; })[0];
+    return r ? r.name : (String(full || "").split("/")[1] || full);
+  }
+
+  /* ---------- مشروع جديد ---------- */
+  function createRepo(ev) {
+    ev.preventDefault();
+    var name = ($("nr-name").value || "").trim();
+    var desc = ($("nr-desc").value || "").trim();
+    var isPrivate = $("nr-private").checked;
+
+    if (!name) { setStatus("nr-status", "اكتب اسم المشروع.", "bad"); return; }
+    if (!/^[A-Za-z0-9._-]{1,100}$/.test(name)) {
+      setStatus("nr-status", "الاسم بحروف إنجليزي/أرقام و - _ . وبس (بدون مسافات).", "bad"); return;
+    }
+    if (REPOS.some(function (r) { return r.name.toLowerCase() === name.toLowerCase(); })) {
+      setStatus("nr-status", "فيه مشروع بالاسم ده عندك بالفعل.", "bad"); return;
+    }
+    if (!confirm("هنعمل مشروع جديد اسمه " + name + " (" + (isPrivate ? "خاص" : "عام") + ").\n\nنكمل؟")) return;
+
+    busy($("nr-submit"), true);
+    setStatus("nr-status", "بنعمل المشروع…");
+    gh("/user/repos", { method: "POST", body: { name: name, description: desc, private: isPrivate, auto_init: true } })
+      .then(function (repo) {
+        $("nr-name").value = ""; $("nr-desc").value = ""; $("nr-private").checked = false;
+        setStatus("nr-status", "اتعمل ✓ " + repo.full_name, "ok");
+        return loadRepos().then(function () {
+          ["file-repo", "run-repo", "pr-repo"].forEach(function (id) { if ($(id)) $(id).value = repo.full_name; });
+          $("file-branch").value = repo.default_branch || "main";
+          $("run-ref").value = repo.default_branch || "main";
+        });
+      })
+      .catch(function (e) { setStatus("nr-status", e.message, "bad"); })
+      .then(function () { busy($("nr-submit"), false); });
+  }
+
+  /* ---------- الملفات ---------- */
+  function listDir(path) {
+    var full = $("file-repo").value;
+    if (!full) { setStatus("file-status", "اختار مشروع الأول.", "bad"); return; }
+    var branch = ($("file-branch").value || "").trim() || "main";
+    var p = String(path || "").replace(/^\/+|\/+$/g, "");
+    setStatus("file-status", "بنجيب الملفات…");
+    $("file-tree").hidden = false;
+    gh(pathUrl(full, p, branch)).then(function (items) {
+      if (!Array.isArray(items)) throw new Error("مش قادر أقرا محتوى المجلد ده.");
+      items.sort(function (a, b) {
+        if (a.type !== b.type) return a.type === "dir" ? -1 : 1;
+        return a.name.localeCompare(b.name);
+      });
+      $("file-tree").innerHTML = items.length ? items.map(function (it) {
+        return '<button class="chip file-chip" type="button" data-path="' + esc(it.path) + '" data-kind="' + esc(it.type) + '">' +
+          (it.type === "dir" ? "📁 " : "📄 ") + esc(it.name) + '</button>';
+      }).join("") : '<span class="tree-empty">المجلد فاضي.</span>';
+      setStatus("file-status", p ? ("مجلد " + p) : "جذر المشروع", "ok");
+    }).catch(function (e) {
+      $("file-tree").hidden = true;
+      setStatus("file-status", e.message, "bad");
+    });
+  }
+
+  function openFile() {
+    var full = $("file-repo").value;
+    var path = ($("file-path").value || "").trim().replace(/^\/+|\/+$/g, "");
+    var branch = ($("file-branch").value || "").trim() || "main";
+    if (!full) { setStatus("file-status", "اختار مشروع الأول.", "bad"); return; }
+    if (!path) { setStatus("file-status", "اكتب مسار الملف، أو دوس «عرض الملفات».", "bad"); return; }
+
+    setStatus("file-status", "بنفتح " + path + "…");
+    busy($("file-open"), true);
+    gh(pathUrl(full, path, branch)).then(function (d) {
+      if (Array.isArray(d)) { listDir(path); return; }
+      if (!d || typeof d.content !== "string" || d.encoding !== "base64") {
+        throw new Error("الملف ده كبير أوي أو مش ملف نصي — عدّله من GitHub مباشرة.");
+      }
+      CUR = { repo: full, path: d.path, sha: d.sha, branch: branch };
+      $("file-body").value = b64decode(d.content);
+      $("file-editor").hidden = false;
+      $("file-msg").value = "تعديل " + d.name + " من لوحة التحكم";
+      $("file-meta").textContent = d.path + " · " + (d.size ? num(d.size) + " بايت" : "");
+      setStatus("file-status", "اتفتح ✓", "ok");
+      $("file-editor").scrollIntoView({ block: "nearest" });
+    }).catch(function (e) {
+      setStatus("file-status", e.message, "bad");
+    }).then(function () { busy($("file-open"), false); });
+  }
+
+  function saveFile() {
+    if (!CUR) return;
+    var body = $("file-body").value;
+    var msg = ($("file-msg").value || "").trim() || ("تعديل " + CUR.path);
+    busy($("file-save"), true);
+    setStatus("file-save-status", "بنحفظ…");
+    gh("/repos/" + CUR.repo + "/contents/" + CUR.path.split("/").map(encodeURIComponent).join("/"), {
+      method: "PUT",
+      body: { message: msg, content: b64encode(body), sha: CUR.sha, branch: CUR.branch }
+    }).then(function (res) {
+      if (res && res.content && res.content.sha) CUR.sha = res.content.sha;
+      var url = res && res.commit && res.commit.html_url;
+      var el = $("file-save-status");
+      el.className = "status ok";
+      el.innerHTML = "اتحفظ ✓" + (url ? ' · <a href="' + esc(url) + '" target="_blank" rel="noopener">شوف الكوميت ↗</a>' : "");
+    }).catch(function (e) {
+      setStatus("file-save-status", e.message, "bad");
+    }).then(function () { busy($("file-save"), false); });
+  }
+
+  /* ---------- التشغيل ---------- */
+  function runState(run) {
+    if (run.status === "completed") {
+      var map = { success: ["نجح", "ok"], failure: ["فشل", "bad"], cancelled: ["اتلغى", ""], skipped: ["اتخطى", ""], neutral: ["خلص", ""] };
+      var m = map[run.conclusion] || [run.conclusion || "خلص", ""];
+      return '<span class="chip ' + m[1] + '">' + esc(m[0]) + '</span>';
+    }
+    if (run.status === "in_progress") return '<span class="chip run">بيشتغل</span>';
+    if (run.status === "queued") return '<span class="chip">في الطابور</span>';
+    return '<span class="chip">' + esc(run.status || "—") + '</span>';
+  }
+
+  function loadRuns() {
+    var full = $("run-repo").value;
+    if (!full) return Promise.resolve();
+    return gh("/repos/" + full + "/actions/runs?per_page=5").then(function (d) {
+      var runs = (d && d.workflow_runs) || [];
+      $("run-list").innerHTML = runs.length ? runs.map(function (r) {
+        return '<div class="row">' +
+          '<div class="grow"><div class="nm">' + esc(r.name || r.workflow_id) + '</div>' +
+          '<div class="sub">' + esc(r.head_branch || "") + ' · ' + esc(rel(r.created_at)) + ' · <span dir="ltr">#' + esc(r.run_number) + '</span></div></div>' +
+          runState(r) +
+          '<a class="btn btn-sm" href="' + esc(r.html_url) + '" target="_blank" rel="noopener">فتح ↗</a>' +
+        '</div>';
+      }).join("") : '<p class="muted-line">مافيش تشغيلات لسه.</p>';
+    }).catch(function (e) {
+      $("run-list").innerHTML = '<p class="muted-line">' + esc(e.message) + '</p>';
+    });
+  }
+
+  function loadWorkflows() {
+    var full = $("run-repo").value;
+    if (!full) { $("workflow-list").innerHTML = '<p class="muted-line">اختار مشروع…</p>'; return Promise.resolve(); }
+    $("workflow-list").innerHTML = '<p class="muted-line">بنجيب الـ workflows…</p>';
+    setStatus("run-status", "");
+    return gh("/repos/" + full + "/actions/workflows?per_page=50").then(function (d) {
+      var wf = (d && d.workflows) || [];
+      $("workflow-list").innerHTML = wf.length ? wf.map(function (w) {
+        return '<div class="row">' +
+          '<div class="grow"><div class="nm">' + esc(w.name || w.path) + '</div>' +
+          '<div class="sub" dir="ltr" style="text-align:right">' + esc(w.path) + (w.state && w.state !== "active" ? " · " + esc(w.state) : "") + '</div></div>' +
+          '<button class="btn btn-sm btn-primary" type="button" data-run="' + esc(String(w.id)) + '" data-name="' + esc(w.name || w.path) + '">شغّل</button>' +
+          '<a class="btn btn-sm" href="' + esc(w.html_url) + '" target="_blank" rel="noopener">فتح ↗</a>' +
+        '</div>';
+      }).join("") : '<div class="empty" style="padding:18px"><h3>مافيش workflows</h3><p>المشروع ده مفيهوش ملفات في <span dir="ltr">.github/workflows</span>.</p></div>';
+      return loadRuns();
+    }).catch(function (e) {
+      $("workflow-list").innerHTML = '<p class="muted-line">' + esc(e.message) + '</p>';
+      $("run-list").innerHTML = '<p class="muted-line">—</p>';
+    });
+  }
+
+  function dispatchWorkflow(id, name) {
+    var full = $("run-repo").value;
+    var ref = ($("run-ref").value || "").trim() || "main";
+    if (!full || !id) return;
+    var ok = confirm("هتشغّل «" + name + "» على فرع " + ref + " في " + currentRepoName(full) + ".\n\n" +
+      "لو المشروع خاص، التشغيل بيستهلك دقايق من رصيد Actions.\n\nنكمل؟");
+    if (!ok) return;
+
+    setStatus("run-status", "بنشغّل " + name + "…");
+    gh("/repos/" + full + "/actions/workflows/" + encodeURIComponent(id) + "/dispatches", {
+      method: "POST",
+      body: { ref: ref }
+    }).then(function () {
+      setStatus("run-status", "اتبعت ✓ — النتيجة بتظهر تحت في خلال لحظات.", "ok");
+      setTimeout(loadRuns, 4000);
+      setTimeout(loadRuns, 15000);
+    }).catch(function (e) {
+      setStatus("run-status", e.message, "bad");
+    });
+  }
+
+  /* ---------- طلبات الدمج والمشاكل ---------- */
+  function loadPrs() {
+    var full = $("pr-repo").value;
+    if (!full) { $("pr-list").innerHTML = '<p class="muted-line">اختار مشروع…</p>'; return Promise.resolve(); }
+    $("pr-list").innerHTML = '<p class="muted-line">بنجيب طلبات الدمج…</p>';
+    $("issue-list").innerHTML = '<p class="muted-line">بنجيب المشاكل…</p>';
+    setStatus("pr-status", "");
+
+    var prs = gh("/repos/" + full + "/pulls?state=open&per_page=20").then(function (list) {
+      $("pr-list").innerHTML = (list || []).length ? list.map(function (p) {
+        return '<div class="row">' +
+          '<div class="grow"><div class="nm"><span dir="ltr">#' + esc(p.number) + '</span> ' + esc(p.title) + '</div>' +
+          '<div class="sub">' + esc(p.user ? p.user.login : "") + ' · ' + esc(p.head ? p.head.ref : "") + ' → ' + esc(p.base ? p.base.ref : "") + ' · ' + esc(rel(p.created_at)) + '</div></div>' +
+          '<a class="btn btn-sm" href="' + esc(p.html_url) + '" target="_blank" rel="noopener">فتح ↗</a>' +
+        '</div>';
+      }).join("") : '<p class="muted-line">مافيش طلبات دمج مفتوحة.</p>';
+    }).catch(function (e) { $("pr-list").innerHTML = '<p class="muted-line">' + esc(e.message) + '</p>'; });
+
+    var issues = gh("/repos/" + full + "/issues?state=open&per_page=20").then(function (list) {
+      var only = (list || []).filter(function (i) { return !i.pull_request; });
+      $("issue-list").innerHTML = only.length ? only.map(function (i) {
+        return '<div class="row">' +
+          '<div class="grow"><div class="nm"><span dir="ltr">#' + esc(i.number) + '</span> ' + esc(i.title) + '</div>' +
+          '<div class="sub">' + esc(i.user ? i.user.login : "") + ' · ' + num(i.comments) + ' تعليق · ' + esc(rel(i.created_at)) + '</div></div>' +
+          '<a class="btn btn-sm" href="' + esc(i.html_url) + '" target="_blank" rel="noopener">فتح ↗</a>' +
+        '</div>';
+      }).join("") : '<p class="muted-line">مافيش مشاكل مفتوحة.</p>';
+    }).catch(function (e) { $("issue-list").innerHTML = '<p class="muted-line">' + esc(e.message) + '</p>'; });
+
+    return Promise.all([prs, issues]).then(function () { setStatus("pr-status", "آخر تحديث " + stampNow(), "ok"); });
+  }
+
+  /* ---------- التابات ---------- */
+  function showView(which) {
+    var log = which !== "panel";
+    $("view-log").hidden = !log;
+    $("view-panel").hidden = log;
+    $("tab-log").classList.toggle("is-on", log);
+    $("tab-panel").classList.toggle("is-on", !log);
+    $("tab-log").setAttribute("aria-selected", log ? "true" : "false");
+    $("tab-panel").setAttribute("aria-selected", log ? "false" : "true");
+    try { history.replaceState(null, "", log ? location.pathname : "#panel"); } catch (e) {}
+    if (!log && !connected) connect(true);
+  }
+
+  /* ---------- الربط ---------- */
+  function init() {
+    $("tab-log").addEventListener("click", function () { showView("log"); });
+    $("tab-panel").addEventListener("click", function () { showView("panel"); });
+
+    $("repo-filter").addEventListener("input", renderRepos);
+    $("repos-refresh").addEventListener("click", loadRepos);
+    $("new-repo-form").addEventListener("submit", createRepo);
+
+    $("p-repo-list").addEventListener("click", function (ev) {
+      var b = ev.target.closest("[data-pick]");
+      if (!b) return;
+      var full = b.getAttribute("data-pick");
+      ["file-repo", "run-repo", "pr-repo"].forEach(function (id) { if ($(id)) $(id).value = full; });
+      var r = REPOS.filter(function (x) { return x.full_name === full; })[0];
+      if (r) {
+        var br = r.default_branch || "main";
+        $("file-branch").value = br;
+        $("run-ref").value = br;
+      }
+      $("file-path").value = "";
+      $("file-editor").hidden = true;
+      $("file-tree").hidden = true;
+      CUR = null;
+      loadWorkflows();
+      loadPrs();
+      document.getElementById("p-files-title").scrollIntoView({ block: "start" });
+    });
+
+    $("file-browse").addEventListener("click", function () { listDir(""); });
+    $("file-open").addEventListener("click", openFile);
+    $("file-save").addEventListener("click", saveFile);
+    $("file-close").addEventListener("click", function () {
+      $("file-editor").hidden = true; CUR = null; setStatus("file-save-status", "");
+    });
+    $("file-path").addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter") { ev.preventDefault(); openFile(); }
+    });
+    $("file-tree").addEventListener("click", function (ev) {
+      var b = ev.target.closest("[data-path]");
+      if (!b) return;
+      var p = b.getAttribute("data-path");
+      $("file-path").value = p;
+      if (b.getAttribute("data-kind") === "dir") listDir(p);
+      else openFile();
+    });
+    $("file-repo").addEventListener("change", function () {
+      $("file-editor").hidden = true; $("file-tree").hidden = true; CUR = null; setStatus("file-status", "");
+    });
+
+    $("run-repo").addEventListener("change", loadWorkflows);
+    $("run-refresh").addEventListener("click", loadWorkflows);
+    $("workflow-list").addEventListener("click", function (ev) {
+      var b = ev.target.closest("[data-run]");
+      if (!b) return;
+      dispatchWorkflow(b.getAttribute("data-run"), b.getAttribute("data-name"));
+    });
+
+    $("pr-repo").addEventListener("change", loadPrs);
+    $("pr-refresh").addEventListener("click", loadPrs);
+
+    if (readToken()) {
+      TOKEN = readToken();
+      connect(true);
+    } else {
+      renderAuth("setup");
+    }
+
+    if (location.hash === "#panel") showView("panel");
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+
 </body>
 </html>
+
+
