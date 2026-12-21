@@ -663,9 +663,14 @@ button{font-family:inherit}
       '<button class="btn" type="button" onclick="location.reload()">إعادة المحاولة</button></div>';
   }
 
-  function stamp(at) {
-    var d = at ? new Date(at) : new Date();
-    $("updated").textContent = "آخر تحديث: " + clockFmt.format(d);
+  function stamp(at, stale) {
+    var el = $("updated");
+    if (stale) {
+      /* التحديث فشل: ما نكتبش وقت جديد على بيانات قديمة */
+      el.textContent = at ? "تعذّر التحديث · آخر نسخة من " + clockFmt.format(new Date(at)) : "تعذّر التحديث";
+      return;
+    }
+    el.textContent = "آخر تحديث: " + clockFmt.format(at ? new Date(at) : new Date());
   }
 
   /* ---------- التحميل ---------- */
@@ -710,16 +715,24 @@ button{font-family:inherit}
     ];
 
     return Promise.allSettled(jobs).then(function (res) {
-      state.at = Date.now();
+      var profileOk = res[0].status === "fulfilled";
       var reposOk = res[1].status === "fulfilled";
       var eventsOk = res[2].status === "fulfilled";
-      if (res[0].status === "fulfilled") renderProfile(state.profile);
+      var fresh = reposOk && eventsOk;
+      if (profileOk) renderProfile(state.profile);
       if (reposOk) renderRepos(state.repos); else if (!cached) renderError("repos", String(res[1].reason && res[1].reason.message));
-      if (eventsOk) { return buildFeed(state.events).then(function (items) { state.feed = items; renderFeed(items); }); }
-      if (!cached) renderError("feed", String(res[2].reason && res[2].reason.message));
-    }).then(function () {
-      if (state.repos && state.events) { saveCache(); }
-      stamp(state.at);
+      var feed;
+      if (eventsOk) {
+        feed = buildFeed(state.events).then(function (items) { state.feed = items; renderFeed(items); });
+      } else {
+        if (!cached) renderError("feed", String(res[2].reason && res[2].reason.message));
+        feed = Promise.resolve();
+      }
+      return feed.then(function () {
+        /* وقت "آخر تحديث" بيتحرّك بس لما الطلبات تنجح، عشان اللافتة ما تدّعيش تحديثًا حصل وهو فشل */
+        if (fresh) { state.at = Date.now(); saveCache(); }
+        stamp(state.at, !fresh);
+      });
     });
   }
 
@@ -736,3 +749,4 @@ button{font-family:inherit}
 </script>
 </body>
 </html>
+
