@@ -299,7 +299,9 @@ button{font-family:inherit}
   var REPO = "build-log";
   var API = "https://api.github.com";
   var CACHE_KEY = "buildlog.cache.v1";
-  var REFRESH_MS = 10 * 60 * 1000;
+  var REFRESH_MS = 15 * 60 * 1000;
+  var FEED_LIMIT = 20;
+  var ENRICH_LIMIT = 3;
 
   var $ = function (id) { return document.getElementById(id); };
   var nf = new Intl.NumberFormat("ar-EG-u-nu-latn");
@@ -327,7 +329,7 @@ button{font-family:inherit}
     Svelte: "#ff3e00", Lua: "#000080", "Jupyter Notebook": "#DA5B0B", Solidity: "#AA6746"
   };
 
-  var state = { profile: null, repos: null, events: null, at: null };
+  var state = { profile: null, repos: null, events: null, feed: null, at: null };
 
   /* ---------- أدوات ---------- */
   function esc(s) {
@@ -367,7 +369,7 @@ button{font-family:inherit}
   function saveCache() {
     try {
       localStorage.setItem(CACHE_KEY, JSON.stringify({
-        profile: state.profile, repos: state.repos, events: state.events, at: state.at
+        profile: state.profile, repos: state.repos, events: state.events, feed: state.feed, at: state.at
       }));
     } catch (e) { /* التخزين مقفول: مافيش مشكلة */ }
   }
@@ -431,8 +433,9 @@ button{font-family:inherit}
 
   function renderRepos(repos) {
     var box = $("repo-list");
-    var list = (repos || []).filter(function (r) { return !r.fork || true; })
-      .sort(function (a, b) { return new Date(b.pushed_at || b.updated_at) - new Date(a.pushed_at || a.updated_at); });
+    var list = (repos || []).slice().sort(function (a, b) {
+      return new Date(b.pushed_at || b.updated_at) - new Date(a.pushed_at || a.updated_at);
+    });
 
     if (!list.length) {
       $("repo-count").hidden = true;
@@ -449,94 +452,138 @@ button{font-family:inherit}
   }
 
   /* ---------- تحويل النشاط لكلام ---------- */
-  function commitLine(c, repoName) {
+  function repoLink(repo) {
+    var short = String(repo || "").split("/")[1] || repo;
+    return '<a href="https://github.com/' + esc(repo) + '" target="_blank" rel="noopener" dir="ltr">' + esc(short) + "</a>";
+  }
+
+  function commitLine(c, repo) {
     var msg = firstLine(c.message, 72) || "بدون رسالة";
     var sha = String(c.sha || "").slice(0, 7);
-    var url = "https://github.com/" + repoName + "/commit/" + (c.sha || "");
+    var url = "https://github.com/" + repo + "/commit/" + (c.sha || "");
     return '<li class="commit"><a href="' + esc(url) + '" target="_blank" rel="noopener"><code>' + esc(sha) +
       "</code></a><span>" + esc(msg) + "</span></li>";
   }
 
+  function pushText(n, repo, branch) {
+    var head = n > 0
+      ? "دفع " + num(n) + (n === 1 ? " تعديل" : " تعديلات")
+      : "دفع تحديثًا";
+    return head + " إلى " + repoLink(repo) +
+      (branch ? ' <span style="color:var(--muted-dim)">(' + esc(branch) + ")</span>" : "");
+  }
+
   function describe(e) {
     var repo = (e.repo && e.repo.name) || "";
-    var repoShort = repo.split("/")[1] || repo;
-    var repoUrl = "https://github.com/" + repo;
-    var link = '<a href="' + esc(repoUrl) + '" target="_blank" rel="noopener" dir="ltr">' + esc(repoShort) + "</a>";
+    if (!repo && e.type !== "WatchEvent") return null;
     var p = e.payload || {};
-    var out = { kind: "activity", icon: ICONS.activity, text: "", extra: "" };
+    var out = { kind: "activity", icon: ICONS.activity, text: "", extra: "", meta: null, n: 0 };
 
     switch (e.type) {
       case "PushEvent": {
-        var commits = p.commits || [];
-        var n = p.size || commits.length;
         var branch = String(p.ref || "").replace("refs/heads/", "");
-        out.kind = "push"; out.icon = ICONS.push;
-        out.text = "دفع " + num(n) + (n === 1 ? " تعديل" : " تعديلات") + " إلى " + link +
-          (branch ? ' <span style="color:var(--muted-dim)">(' + esc(branch) + ")</span>" : "");
-        var shown = commits.slice(-3).reverse();
-        if (shown.length) {
-          out.extra = '<ul class="commits">' + shown.map(function (c) { return commitLine(c, repo); }).join("") + "</ul>";
+        var n = (typeof p.size === "number" ? p.size : 0) ||
+                (typeof p.distinct_size === "number" ? p.distinct_size : 0) ||
+                (p.commits ? p.commits.length : 0);
+        out.kind = "push"; out.icon = ICONS.push; out.n = n;
+        out.text = pushText(n, repo, branch);
+        out.meta = { repo: repo, head: p.head, before: p.before, branch: branch };
+        if (p.commits && p.commits.length) {
+          out.extra = '<ul class="commits">' + p.commits.slice(-3).reverse().map(function (c) {
+            return commitLine(c, repo);
+          }).join("") + "</ul>";
         }
         break;
       }
       case "CreateEvent":
         out.kind = "create"; out.icon = ICONS.create;
-        if (p.ref_type === "repository") out.text = "أنشأ مستودع " + link + " — أول سطر في السجل";
-        else out.text = "أنشأ " + (p.ref_type === "tag" ? "وسم " : "فرع ") + "<b dir=\"ltr\">" + esc(p.ref || "") + "</b> في " + link;
+        if (p.ref_type === "repository") out.text = "أنشأ مستودع " + repoLink(repo) + " — أول سطر في السجل";
+        else out.text = "أنشأ " + (p.ref_type === "tag" ? "وسم " : "فرع ") + "<b dir=\"ltr\">" + esc(p.ref || "") + "</b> في " + repoLink(repo);
         break;
       case "WatchEvent":
         out.kind = "star"; out.icon = ICONS.star;
-        out.text = "بدأ يتابع " + link;
+        out.text = "بدأ يتابع " + repoLink(repo);
         break;
       case "ForkEvent":
         out.kind = "fork"; out.icon = ICONS.fork;
-        out.text = "عمل نسخة من " + link;
+        out.text = "عمل نسخة من " + repoLink(repo);
         break;
       case "IssuesEvent":
         out.kind = "issue"; out.icon = ICONS.issue;
-        out.text = (p.action === "closed" ? "قفل مشكلة في " : "فتح مشكلة في ") + link +
+        out.text = (p.action === "closed" ? "قفل مشكلة في " : "فتح مشكلة في ") + repoLink(repo) +
           (p.issue && p.issue.title ? ': <span style="color:var(--muted)">' + esc(firstLine(p.issue.title, 60)) + "</span>" : "");
         break;
       case "PullRequestEvent":
         out.kind = "fork"; out.icon = ICONS.fork;
-        out.text = (p.action === "closed" ? "قفل طلب دمج في " : "فتح طلب دمج في ") + link;
+        out.text = (p.action === "closed" ? "قفل طلب دمج في " : "فتح طلب دمج في ") + repoLink(repo);
         break;
       case "ReleaseEvent":
         out.kind = "release"; out.icon = ICONS.release;
-        out.text = "أصدر نسخة <b dir=\"ltr\">" + esc((p.release && p.release.tag_name) || "") + "</b> من " + link;
+        out.text = "أصدر نسخة <b dir=\"ltr\">" + esc((p.release && p.release.tag_name) || "") + "</b> من " + repoLink(repo);
         break;
       case "CommitCommentEvent":
         out.kind = "comment"; out.icon = ICONS.comment;
-        out.text = "علّق على كود في " + link;
+        out.text = "علّق على كود في " + repoLink(repo);
         break;
       case "PublicEvent":
         out.kind = "create"; out.icon = ICONS.create;
-        out.text = "نشر مستودع " + link + " للعامة";
+        out.text = "نشر مستودع " + repoLink(repo) + " للعامة";
         break;
       default:
-        if (!repo) return null;
-        out.text = "نشاط جديد في " + link;
+        out.text = "نشاط جديد في " + repoLink(repo);
     }
     out.time = rel(e.created_at);
     out.at = e.created_at;
     return out;
   }
 
+  /* أحداث الدفع الحديثة بقت من غير رسائل الكوميتات في الـ API،
+     فبنجيب آخر كوميتات من نفس المستودع ونكمّل بيها السطر. */
+  function enrichPushes(items) {
+    var targets = items.filter(function (it) {
+      return it.kind === "push" && it.meta && it.meta.head;
+    }).slice(0, ENRICH_LIMIT);
+
+    if (!targets.length) return Promise.resolve(items);
+
+    return Promise.all(targets.map(function (it) {
+      var m = it.meta;
+      var url = (m.before && !/^0+$/.test(m.before))
+        ? API + "/repos/" + m.repo + "/compare/" + m.before + "..." + m.head
+        : API + "/repos/" + m.repo + "/commits?sha=" + m.head + "&per_page=5";
+
+      return getJSON(url).then(function (d) {
+        var cs = (d && d.commits) || [];
+        if (!cs.length) return;
+        it.n = cs.length;
+        it.text = pushText(it.n, m.repo, m.branch);
+        it.extra = '<ul class="commits">' + cs.slice(-3).reverse().map(function (c) {
+          return commitLine({ sha: c.sha, message: (c.commit && c.commit.message) || "" }, m.repo);
+        }).join("") + "</ul>";
+      }).catch(function () { /* مستودع خاص أو حد الطلبات: نسيب النص العام */ });
+    })).then(function () { return items; });
+  }
+
+  function dayKey(iso) {
+    var d = new Date(iso);
+    return d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate();
+  }
+
   function dayLabel(iso) {
     var d = new Date(iso);
     var today = new Date();
     var y = new Date(Date.now() - 86400000);
-    var same = function (a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); };
-    if (same(d, today)) return "اليوم · " + clockFmt.format(d);
+    var same = function (a, b) {
+      return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+    };
+    if (same(d, today)) return "اليوم";
     if (same(d, y)) return "أمس";
     return dayFmt.format(d);
   }
 
-  function renderFeed(events) {
+  function renderFeed(items) {
     var box = $("feed");
-    var items = (events || []).map(describe).filter(Boolean).slice(0, 20);
-
-    if (!items.length) {
+    if (!items || !items.length) {
       box.innerHTML = '<div class="empty">' +
         "<h3>مافيش نشاط عام لسه</h3>" +
         "<p>كل دفع كود أو مستودع جديد بيظهر هنا أوتوماتيك، مكتوب بالعربي، من غير أي كتابة مني.</p>" +
@@ -548,11 +595,11 @@ button{font-family:inherit}
     var html = '<div class="timeline">';
     var currentDay = null;
     items.forEach(function (it) {
-      var label = dayLabel(it.at);
-      if (label !== currentDay) {
+      var key = dayKey(it.at);
+      if (key !== currentDay) {
         if (currentDay !== null) html += "</div>";
-        html += '<section class="day"><h3 class="day-title">' + esc(label) + "</h3>";
-        currentDay = label;
+        html += '<section class="day"><h3 class="day-title">' + esc(dayLabel(it.at)) + "</h3>";
+        currentDay = key;
       }
       html += '<article class="event ' + it.kind + '">' +
         '<span class="event-icon" aria-hidden="true">' + it.icon + "</span>" +
@@ -562,6 +609,11 @@ button{font-family:inherit}
     if (currentDay !== null) html += "</div>";
     html += "</div>";
     box.innerHTML = html;
+  }
+
+  function buildFeed(events) {
+    var items = (events || []).map(describe).filter(Boolean).slice(0, FEED_LIMIT);
+    return enrichPushes(items);
   }
 
   function renderError(which, msg) {
@@ -582,28 +634,34 @@ button{font-family:inherit}
   function paint(fromCache) {
     if (state.profile) renderProfile(state.profile);
     if (state.repos) renderRepos(state.repos);
-    if (state.events) renderFeed(state.events);
+    if (state.feed) renderFeed(state.feed);
+    else if (state.events) buildFeed(state.events).then(function (items) { state.feed = items; renderFeed(items); });
     stamp(state.at);
-    if (fromCache) {
-      $("updated").textContent += " · نسخة محفوظة";
-    }
+    if (fromCache) $("updated").textContent += " · نسخة محفوظة";
   }
 
-  function load(opts) {
-    opts = opts || {};
+  function load() {
     var demo = new URLSearchParams(location.search).get("demo");
     if (demo === "empty") {
-      state.profile = { login: USER, name: "يوسف", html_url: "https://github.com/" + USER, public_repos: 0, followers: 0, created_at: "2026-03-14T00:37:22Z" };
+      state.profile = {
+        login: USER, name: "يوسف", html_url: "https://github.com/" + USER,
+        public_repos: 0, followers: 0, created_at: "2026-03-14T00:37:22Z",
+        avatar_url: "https://avatars.githubusercontent.com/u/268068033?v=4"
+      };
       state.repos = []; state.events = []; state.at = Date.now();
       paint(false);
+      renderFeed([]);
       return Promise.resolve();
     }
-    if (demo === "error") { renderError("repos"); renderError("feed"); return Promise.resolve(); }
+    if (demo === "error") {
+      renderError("repos"); renderError("feed");
+      return Promise.resolve();
+    }
 
     var cached = loadCache();
     if (cached && !state.profile) {
       state.profile = cached.profile; state.repos = cached.repos;
-      state.events = cached.events; state.at = cached.at;
+      state.events = cached.events; state.feed = cached.feed || null; state.at = cached.at;
       paint(true);
     }
 
@@ -617,11 +675,13 @@ button{font-family:inherit}
       state.at = Date.now();
       var reposOk = res[1].status === "fulfilled";
       var eventsOk = res[2].status === "fulfilled";
-      if (reposOk) renderRepos(state.repos); else if (!cached) renderError("repos", String(res[1].reason && res[1].reason.message));
-      if (eventsOk) renderFeed(state.events); else if (!cached) renderError("feed", String(res[2].reason && res[2].reason.message));
       if (res[0].status === "fulfilled") renderProfile(state.profile);
-      if (reposOk || eventsOk) { saveCache(); stamp(state.at); }
-      else if (cached) stamp(cached.at);
+      if (reposOk) renderRepos(state.repos); else if (!cached) renderError("repos", String(res[1].reason && res[1].reason.message));
+      if (eventsOk) { return buildFeed(state.events).then(function (items) { state.feed = items; renderFeed(items); }); }
+      if (!cached) renderError("feed", String(res[2].reason && res[2].reason.message));
+    }).then(function () {
+      if (state.repos && state.events) { saveCache(); }
+      stamp(state.at);
     });
   }
 
