@@ -527,25 +527,28 @@ button{font-family:inherit}
           (p.issue && p.issue.title ? ': <span style="color:var(--muted)">' + esc(firstLine(p.issue.title, 60)) + "</span>" : "");
         break;
       case "PullRequestEvent": {
-        /* الدمج والقفل حاجتين مختلفتين: لازم السطر يقول اللي حصل فعلًا، ويوصّل للطلب نفسه */
+        /* الـ events API بيبعت الدمج كـ action:"merged"، وبيبعت القفل لوحده،
+           وبيرجّع رقم الطلب بس من غير عنوان — فبنوصّل الرقم بالطلب نفسه. */
         var pr = p.pull_request || {};
-        var prTitle = pr.title
-          ? ': ' + (pr.html_url
-              ? '<a href="' + esc(pr.html_url) + '" target="_blank" rel="noopener">' + esc(firstLine(pr.title, 60)) + "</a>"
-              : '<span style="color:var(--muted)">' + esc(firstLine(pr.title, 60)) + "</span>")
+        var prNum = p.number || pr.number;
+        var prRef = prNum
+          ? ' <a href="https://github.com/' + esc(repo) + "/pull/" + esc(prNum) + '" target="_blank" rel="noopener" dir="ltr">#' + esc(prNum) + "</a>"
           : "";
-        if (p.action === "closed" && pr.merged) {
+        if (p.action === "merged" || (p.action === "closed" && pr.merged)) {
           out.kind = "merge"; out.icon = ICONS.merge;
-          out.text = "دمج طلب في " + repoLink(repo) + prTitle;
+          out.text = "دمج طلب" + prRef + " في " + repoLink(repo);
         } else if (p.action === "closed") {
           out.kind = "pr"; out.icon = ICONS.pr;
-          out.text = "قفل طلب دمج من غير دمج في " + repoLink(repo) + prTitle;
+          out.text = "قفل طلب دمج" + prRef + " من غير دمج في " + repoLink(repo);
         } else if (p.action === "reopened") {
           out.kind = "pr"; out.icon = ICONS.pr;
-          out.text = "أعاد فتح طلب دمج في " + repoLink(repo) + prTitle;
+          out.text = "أعاد فتح طلب دمج" + prRef + " في " + repoLink(repo);
+        } else if (p.action === "opened") {
+          out.kind = "pr"; out.icon = ICONS.pr;
+          out.text = "فتح طلب دمج" + prRef + " في " + repoLink(repo);
         } else {
           out.kind = "pr"; out.icon = ICONS.pr;
-          out.text = "فتح طلب دمج في " + repoLink(repo) + prTitle;
+          out.text = "تحديث على طلب دمج" + prRef + " في " + repoLink(repo);
         }
         break;
       }
