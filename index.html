@@ -162,6 +162,8 @@ button{font-family:inherit}
 .event.create .event-icon{color:#9ff2e6;border-color:rgba(45,212,191,.3);background:rgba(45,212,191,.09)}
 .event.star .event-icon{color:#ffd479;border-color:rgba(255,212,121,.28);background:rgba(255,212,121,.08)}
 .event.fork .event-icon{color:#b9c4ff;border-color:rgba(139,157,255,.3);background:rgba(139,157,255,.09)}
+.event.pr .event-icon{color:#b9c4ff;border-color:rgba(139,157,255,.3);background:rgba(139,157,255,.09)}
+.event.merge .event-icon{color:#e2ccff;border-color:rgba(190,160,255,.34);background:rgba(190,160,255,.12)}
 .event-body{min-width:0}
 .event-line{margin:0;font-size:14.5px;color:var(--text)}
 .event-line a{border-bottom:1px solid rgba(45,212,191,.3);color:#d7fff8}
@@ -324,6 +326,8 @@ button{font-family:inherit}
     create: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>',
     star: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg>',
     fork: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2.4"/><circle cx="18" cy="5" r="2.4"/><circle cx="12" cy="19" r="2.4"/><path d="M6 7.4v2.2c0 2 1.6 3.6 3.6 3.6h4.8c2 0 3.6-1.6 3.6-3.6V7.4"/><path d="M12 13.2V16.6"/></svg>',
+    pr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.4"/><circle cx="6" cy="18" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="M6 8.4v7.2"/><path d="M18 15.6V12a4 4 0 0 0-4-4h-3.4"/><path d="m13.4 5.6-2.4 2.4 2.4 2.4"/></svg>',
+    merge: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.4"/><circle cx="6" cy="18" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="M6 8.4v7.2"/><path d="M8.4 6h2.6A7 7 0 0 1 18 13v2.6"/></svg>',
     issue: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/></svg>',
     release: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 3.4 8.9 15.1l-4.2-4.2 11.7-7.4z"/><path d="m8.9 15.1 1.4 5.5 3.2-4.1"/><path d="M3.4 20.6 8 16"/></svg>',
     comment: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H8l-5 3 1.2-4.4A8 8 0 0 1 13 4a8 8 0 0 1 8 8z"/></svg>',
@@ -522,10 +526,29 @@ button{font-family:inherit}
         out.text = (p.action === "closed" ? "قفل مشكلة في " : "فتح مشكلة في ") + repoLink(repo) +
           (p.issue && p.issue.title ? ': <span style="color:var(--muted)">' + esc(firstLine(p.issue.title, 60)) + "</span>" : "");
         break;
-      case "PullRequestEvent":
-        out.kind = "fork"; out.icon = ICONS.fork;
-        out.text = (p.action === "closed" ? "قفل طلب دمج في " : "فتح طلب دمج في ") + repoLink(repo);
+      case "PullRequestEvent": {
+        /* الدمج والقفل حاجتين مختلفتين: لازم السطر يقول اللي حصل فعلًا، ويوصّل للطلب نفسه */
+        var pr = p.pull_request || {};
+        var prTitle = pr.title
+          ? ': ' + (pr.html_url
+              ? '<a href="' + esc(pr.html_url) + '" target="_blank" rel="noopener">' + esc(firstLine(pr.title, 60)) + "</a>"
+              : '<span style="color:var(--muted)">' + esc(firstLine(pr.title, 60)) + "</span>")
+          : "";
+        if (p.action === "closed" && pr.merged) {
+          out.kind = "merge"; out.icon = ICONS.merge;
+          out.text = "دمج طلب في " + repoLink(repo) + prTitle;
+        } else if (p.action === "closed") {
+          out.kind = "pr"; out.icon = ICONS.pr;
+          out.text = "قفل طلب دمج من غير دمج في " + repoLink(repo) + prTitle;
+        } else if (p.action === "reopened") {
+          out.kind = "pr"; out.icon = ICONS.pr;
+          out.text = "أعاد فتح طلب دمج في " + repoLink(repo) + prTitle;
+        } else {
+          out.kind = "pr"; out.icon = ICONS.pr;
+          out.text = "فتح طلب دمج في " + repoLink(repo) + prTitle;
+        }
         break;
+      }
       case "ReleaseEvent":
         out.kind = "release"; out.icon = ICONS.release;
         out.text = "أصدر نسخة <b dir=\"ltr\">" + esc((p.release && p.release.tag_name) || "") + "</b> من " + repoLink(repo);
@@ -755,6 +778,7 @@ button{font-family:inherit}
 
 </body>
 </html>
+
 
 
 
