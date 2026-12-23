@@ -311,6 +311,7 @@ button{font-family:inherit}
   var API = "https://api.github.com";
   var CACHE_KEY = "buildlog.cache.v1";
   var REFRESH_MS = 15 * 60 * 1000;
+  var TIMEOUT_MS = 12 * 1000;
   var FEED_LIMIT = 20;
   var ENRICH_LIMIT = 3;
 
@@ -372,10 +373,17 @@ button{font-family:inherit}
   }
 
   function getJSON(url) {
-    return fetch(url, { headers: { Accept: "application/vnd.github+json" } }).then(function (r) {
+    var opts = { headers: { Accept: "application/vnd.github+json" } };
+    /* من غير مهلة، طلب بيتعلّق بيسيب الصفحة على الهياكل (skeletons) للأبد */
+    if (typeof AbortSignal !== "undefined" && AbortSignal.timeout) {
+      opts.signal = AbortSignal.timeout(TIMEOUT_MS);
+    }
+    return fetch(url, opts).then(function (r) {
       if (r.status === 403 || r.status === 429) throw new Error("RATE");
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
+    }, function (err) {
+      throw new Error(err && err.name === "TimeoutError" ? "TIMEOUT" : "NETWORK");
     });
   }
 
@@ -690,7 +698,9 @@ button{font-family:inherit}
     el.innerHTML = '<div class="error"><h3>تعذّر تحميل البيانات</h3>' +
       "<p>" + (msg === "RATE"
         ? "GitHub حدّد عدد الطلبات من غير تسجيل دخول (٦٠ في الساعة). استنى شوية وجرّب التحديث تاني."
-        : "الاتصال بـ GitHub فشل. اتأكد من النت وجرّب تاني.") + "</p>" +
+        : msg === "TIMEOUT"
+          ? "GitHub ما ردّش في الوقت المتوقع (١٢ ثانية). جرّب التحديث تاني."
+          : "الاتصال بـ GitHub فشل. اتأكد من النت وجرّب تاني.") + "</p>" +
       '<button class="btn" type="button" onclick="location.reload()">إعادة المحاولة</button></div>';
   }
 
@@ -781,6 +791,7 @@ button{font-family:inherit}
 
 </body>
 </html>
+
 
 
 
