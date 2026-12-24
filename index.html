@@ -272,8 +272,8 @@ button{font-family:inherit}
           <h2 id="projects-title">المستودعات<span class="count" id="repo-count" hidden></span></h2>
           <p>مرتّبة بآخر تحديث</p>
         </div>
-        <div class="repos" id="repo-list" aria-live="polite">
-          <div class="skel"></div><div class="skel"></div><div class="skel"></div>
+        <div class="repos" id="repo-list" aria-busy="true">
+          <div class="skel" aria-hidden="true"></div><div class="skel" aria-hidden="true"></div><div class="skel" aria-hidden="true"></div>
         </div>
       </section>
 
@@ -282,15 +282,15 @@ button{font-family:inherit}
           <h2 id="activity-title">آخر النشاط</h2>
           <p>من الأحدث للأقدم</p>
         </div>
-        <div id="feed" aria-live="polite">
-          <div class="skel"></div>
+        <div id="feed" aria-busy="true">
+          <div class="skel" aria-hidden="true"></div>
         </div>
       </section>
   </main>
 
   <footer class="footer">
     <div class="footer-inner">
-      <span class="stamp"><span class="live-dot" aria-hidden="true"></span> <span id="updated">جارٍ التحديث…</span></span>
+      <span class="stamp"><span class="live-dot" aria-hidden="true"></span> <span id="updated" role="status">جارٍ التحديث…</span></span>
       <span>البيانات من GitHub API · <a href="https://github.com/yy01035336255-svg/build-log" id="repo-link" target="_blank" rel="noopener">الكود على GitHub</a></span>
     </div>
   </footer>
@@ -704,6 +704,13 @@ button{font-family:inherit}
       '<button class="btn" type="button" onclick="location.reload()">إعادة المحاولة</button></div>';
   }
 
+  /* aria-busy: يقول لقارئ الشاشة إن المحتوى بيتحدّث، بدل ما يعلن القايمة كلها كل ربع ساعة */
+  function busy(on) {
+    var v = on ? "true" : "false";
+    $("repo-list").setAttribute("aria-busy", v);
+    $("feed").setAttribute("aria-busy", v);
+  }
+
   function stamp(at, stale) {
     var el = $("updated");
     if (stale) {
@@ -722,9 +729,11 @@ button{font-family:inherit}
     else if (state.events) buildFeed(state.events).then(function (items) { state.feed = items; renderFeed(items); });
     stamp(state.at);
     if (fromCache) $("updated").textContent += " · نسخة محفوظة";
+    busy(false);
   }
 
   function load() {
+    busy(true);
     var demo = new URLSearchParams(location.search).get("demo");
     if (demo === "empty") {
       state.profile = {
@@ -735,10 +744,12 @@ button{font-family:inherit}
       state.repos = []; state.events = []; state.at = Date.now();
       paint(false);
       renderFeed([]);
+      busy(false);
       return Promise.resolve();
     }
     if (demo === "error") {
       renderError("repos"); renderError("feed");
+      busy(false);
       return Promise.resolve();
     }
 
@@ -773,6 +784,7 @@ button{font-family:inherit}
         /* وقت "آخر تحديث" بيتحرّك بس لما الطلبات تنجح، عشان اللافتة ما تدّعيش تحديثًا حصل وهو فشل */
         if (fresh) { state.at = Date.now(); saveCache(); }
         stamp(state.at, !fresh);
+        busy(false);
       });
     });
   }
@@ -791,6 +803,7 @@ button{font-family:inherit}
 
 </body>
 </html>
+
 
 
 
