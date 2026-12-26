@@ -182,6 +182,7 @@ button{font-family:inherit}
 .event-line a{border-bottom:1px solid rgba(45,212,191,.3);color:#d7fff8}
 .event-line a:hover{border-bottom-color:var(--accent)}
 .event-time{display:block;margin-top:1px;font-size:12px;color:var(--muted-dim)}
+time[title]{cursor:help}
 .commits{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;align-items:flex-start;gap:5px}
 .commit{
   display:inline-flex;align-items:baseline;gap:8px;max-width:100%;padding:6px 10px;border-radius:9px;
@@ -334,6 +335,7 @@ button{font-family:inherit}
   var dayFmt = new Intl.DateTimeFormat("ar-EG-u-nu-latn", { weekday: "long", day: "numeric", month: "long" });
   var monthFmt = new Intl.DateTimeFormat("ar-EG-u-nu-latn", { month: "short", year: "numeric" });
   var clockFmt = new Intl.DateTimeFormat("ar-EG-u-nu-latn", { hour: "numeric", minute: "2-digit" });
+  var exactFmt = new Intl.DateTimeFormat("ar-EG-u-nu-latn", { dateStyle: "medium", timeStyle: "short" });
 
   var ICONS = {
     push: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>',
@@ -378,6 +380,12 @@ button{font-family:inherit}
       if (abs >= s) return rtf.format(Math.round(diff / s), u);
     }
     return rtf.format(Math.round(diff / 60), "minute");
+  }
+
+  /* الوقت المحدد: «قبل 5 ساعات» مش كفاية في سجل، فبنحط التاريخ الكامل في tooltip و datetime */
+  function exact(iso) {
+    var d = new Date(iso);
+    return isNaN(d.getTime()) ? "" : exactFmt.format(d);
   }
 
   function firstLine(text, max) {
@@ -460,7 +468,7 @@ button{font-family:inherit}
       (topics ? '<ul class="topics">' + topics + "</ul>" : "") +
       '<div class="repo-meta">' +
         (lang ? '<span class="lang"><span class="lang-dot" style="background:' + color + '"></span>' + esc(lang) + "</span>" : "") +
-        '<span title="آخر تحديث">حُدِّث ' + rel(r.pushed_at || r.updated_at) + "</span>" +
+        '<span><time datetime="' + esc(r.pushed_at || r.updated_at) + '" title="آخر تحديث: ' + esc(exact(r.pushed_at || r.updated_at)) + '">حُدِّث ' + rel(r.pushed_at || r.updated_at) + "</time></span>" +
         stars + forks + pages +
       "</div></article>";
   }
@@ -684,7 +692,7 @@ button{font-family:inherit}
       html += '<article class="event ' + it.kind + '">' +
         '<span class="event-icon" aria-hidden="true">' + it.icon + "</span>" +
         '<div class="event-body"><p class="event-line">' + it.text + "</p>" +
-        '<span class="event-time">' + esc(it.time) + "</span>" + it.extra + "</div></article>";
+        '<span class="event-time"><time datetime="' + esc(it.at) + '" title="' + esc(exact(it.at)) + '">' + esc(it.time) + "</time></span>" + it.extra + "</div></article>";
     });
     if (currentDay !== null) html += "</div>";
     html += "</div>";
@@ -816,6 +824,7 @@ button{font-family:inherit}
 
 </body>
 </html>
+
 
 
 
