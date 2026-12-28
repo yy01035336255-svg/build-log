@@ -768,9 +768,10 @@ time[title]{cursor:help}
     var pushed = {};
     items.forEach(function (it) { if (it.kind === "push" && it.meta) pushed[it.meta.repo] = true; });
 
-    /* قراية كوميتات المستودعات للاحتياطي بتحصل بس لو السجل خفيف،
-       عشان كل تحديث يفضل في حدود الطلبات المسموحة من GitHub */
-    var base = items.length < 6 ? loadCommits(state.repos) : Promise.resolve({});
+    /* بنقرا كوميتات المستودعات اللي ملهاش حدث دفع بس (هي اللي بتطلع
+       في أول السجل باسم «آخر التعديلات»)، عشان الطلبات تفضل في حدود GitHub */
+    var need = (state.repos || []).filter(function (r) { return !pushed[r.full_name]; }).slice(0, REPO_FETCH_LIMIT);
+    var base = need.length ? loadCommits(need) : Promise.resolve({});
 
     return base.then(function (map) {
       items.forEach(function (it) { if (it.kind === "push") fillPush(it, map); });
