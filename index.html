@@ -35,20 +35,20 @@
    عدّل :root فقط لو عايز تغيّر الشكل العام.
    ============================================================ */
 :root{
-  --bg:#ffffff;
-  --bg-soft:#fffdf3;
-  --surface:#ffffff;
-  --surface-hi:#fffbeb;
-  --line:#ece4cd;
-  --line-soft:#f3eeda;
+  --bg:#fffdf7;                 /* أبيض دافي */
+  --bg-soft:#fffaeb;
+  --surface:#fffaeb;            /* الكروت: أصفر فاتح جدًا */
+  --surface-hi:#fff6d6;
+  --line:#f0e5cc;
+  --line-soft:#f6efdd;
   --text:#15130c;
   --muted:#5f5a49;
   --muted-dim:#6f6853;
-  --accent:#ffc400;
-  --accent-strong:#e8b400;
+  --accent:#facc15;             /* أصفر قوي: شريط رفيع، خط تحت، أيقونة */
+  --accent-strong:#e0b400;
   --accent-ink:#6f5200;
-  --accent-soft:rgba(255,196,0,.16);
-  --accent-line:rgba(232,180,0,.45);
+  --accent-soft:#fff6d6;        /* أصفر فاتح: خلفيات الأقسام والتحديد */
+  --accent-line:#f0dfae;
   --danger:#b3261e;
   --danger-soft:#fdf2f1;
   --radius:18px;
@@ -63,7 +63,7 @@
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{
-  margin:0;background:var(--bg);color:var(--text);
+  margin:0;border-top:4px solid var(--accent);background:var(--bg);color:var(--text);
   font-family:var(--font);font-size:16px;line-height:1.7;
   -webkit-font-smoothing:antialiased;overflow-x:hidden;
 }
@@ -90,7 +90,7 @@ button{font-family:inherit}
 .identity{display:flex;align-items:center;gap:14px;margin:18px 0 14px}
 .avatar{
   width:62px;height:62px;border-radius:18px;flex:0 0 auto;display:block;overflow:hidden;
-  border:1px solid var(--accent-strong);background:var(--accent);
+  border:1px solid #15130c;background:#15130c;
 }
 .avatar svg{width:100%;height:100%;display:block}
 .who{min-width:0}
@@ -112,8 +112,8 @@ button{font-family:inherit}
 }
 .btn:hover{background:var(--surface-hi);border-color:#e2d8b6}
 .btn:active{transform:translateY(1px)}
-.btn-primary{background:var(--accent);border-color:var(--accent-strong);color:var(--text);font-weight:600}
-.btn-primary:hover{background:#ffd23f;border-color:var(--accent-strong)}
+.btn-primary{background:#15130c;border-color:#15130c;color:#fff;font-weight:600}
+.btn-primary:hover{background:#2b2618;border-color:#2b2618}
 .btn-ghost{background:var(--surface);color:var(--text);border-color:#d9d2ba;font-weight:600}
 .btn-ghost:hover{background:#15130c;color:#fff;border-color:#15130c}
 .btn-ghost:hover svg{color:#fff}
@@ -122,7 +122,8 @@ button{font-family:inherit}
 /* ---------- الأقسام ---------- */
 .section{padding:34px 0 6px}
 .section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:16px}
-.section-head h2{margin:0;font-size:19px;font-weight:700;letter-spacing:-.2px}
+.section-head h2{margin:0;font-size:19px;font-weight:700;letter-spacing:-.2px;display:flex;align-items:center;gap:9px}
+.section-head h2::before{content:"";width:4px;height:17px;border-radius:2px;background:var(--accent);flex:0 0 auto}
 .section-head p{margin:0;font-size:12.5px;color:var(--muted-dim)}
 .count{
   display:inline-block;min-width:22px;padding:1px 7px;margin-inline-start:7px;border-radius:999px;
@@ -154,7 +155,7 @@ button{font-family:inherit}
 .repo-meta a{position:relative;z-index:1;display:inline-flex;align-items:center;gap:4px;color:var(--accent-ink);font-weight:600;border-bottom:1px solid var(--accent-line)}
 .repo-meta a:hover{border-bottom-color:var(--accent-strong)}
 .repo-meta a svg{width:12px;height:12px}
-.lang-dot{width:8px;height:8px;border-radius:2px;background:var(--accent-strong);flex:0 0 auto}
+.lang-dot{width:8px;height:8px;border-radius:2px;background:var(--accent);flex:0 0 auto}
 .repo-meta .num{display:inline-flex;align-items:center;gap:4px}
 .repo-meta svg{width:13px;height:13px}
 .topics{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
@@ -180,9 +181,9 @@ button{font-family:inherit}
 }
 .event-icon svg{width:15px;height:15px}
 .event.push .event-icon,
-.event.create .event-icon{color:var(--accent-ink);border-color:var(--accent-line);background:var(--accent-soft)}
-.event.release .event-icon{color:var(--accent-ink);border-color:var(--accent-line);background:var(--accent-soft)}
-.event.star .event-icon{color:var(--accent-ink);border-color:var(--accent-line);background:rgba(255,196,0,.26)}
+.event.create .event-icon{color:#6f5200;border-color:var(--accent-line);background:var(--accent-soft)}
+.event.release .event-icon{color:#6f5200;border-color:var(--accent-line);background:var(--accent-soft)}
+.event.star .event-icon{color:#6f5200;border-color:var(--accent-line);background:var(--accent-soft)}
 .event.fork .event-icon,
 .event.pr .event-icon,
 .event.issue .event-icon,
@@ -198,7 +199,7 @@ time[title]{cursor:help}
 .commits{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;align-items:flex-start;gap:5px}
 .commit{
   display:inline-flex;align-items:baseline;gap:8px;max-width:100%;padding:6px 10px;border-radius:9px;
-  background:#fffdf6;border:1px solid var(--line-soft);
+  background:#fffdf7;border:1px solid var(--line-soft);
   font-family:var(--mono);font-size:12.5px;color:var(--text);direction:rtl;text-align:right;
 }
 .commit span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -213,7 +214,7 @@ time[title]{cursor:help}
 .empty p{margin:0 auto;max-width:44ch;color:var(--muted);font-size:14px}
 .empty .hint{margin-top:12px;font-size:12.5px;color:var(--muted-dim)}
 .skel{height:104px;border-radius:var(--radius);border:1px solid var(--line-soft);background:
-  linear-gradient(90deg,#faf7ec 0%,#fff2c4 40%,#faf7ec 80%);
+  linear-gradient(90deg,#fff9e8 0%,#fff2c4 40%,#fff9e8 80%);
   background-size:220% 100%;animation:shimmer 1.5s linear infinite}
 @keyframes shimmer{0%{background-position:120% 0}100%{background-position:-40% 0}}
 .error{padding:18px;border:1px solid rgba(179,38,30,.28);border-radius:var(--radius);background:var(--danger-soft)}
@@ -272,7 +273,7 @@ time[title]{cursor:help}
     <span class="eyebrow"><span class="live-dot" aria-hidden="true"></span> سجل بناء حي · يُقرأ مباشرة من GitHub</span>
 
     <div class="identity">
-      <span class="avatar" id="avatar" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false"><rect width="100" height="100" rx="26" fill="#ffc400"/><text x="50" y="56" text-anchor="middle" dominant-baseline="central" font-family="IBM Plex Sans Arabic,system-ui,Tahoma,sans-serif" font-size="58" font-weight="700" fill="#15130c">ي</text></svg></span>
+      <span class="avatar" id="avatar" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false"><rect width="100" height="100" rx="26" fill="#15130c"/><text x="50" y="56" text-anchor="middle" dominant-baseline="central" font-family="IBM Plex Sans Arabic,system-ui,Tahoma,sans-serif" font-size="58" font-weight="700" fill="#facc15">ي</text></svg></span>
       <div class="who">
         <h1 class="name" id="name">يوسف</h1>
       </div>
