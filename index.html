@@ -14,15 +14,15 @@
 <meta property="og:url" content="https://yy01035336255-svg.github.io/build-log/" />
 <meta property="og:site_name" content="سجل البناء · Build Log" />
 <meta property="og:locale" content="ar_EG" />
-<meta property="og:image" content="https://github.com/yy01035336255-svg.png?size=512" />
+<meta property="og:image" content="https://yy01035336255-svg.github.io/build-log/og.png" />
 <meta property="og:image:type" content="image/png" />
-<meta property="og:image:width" content="512" />
-<meta property="og:image:height" content="512" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="يوسف · سجل بناء حي" />
-<meta name="twitter:card" content="summary" />
+<meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="يوسف · سجل بناء حي" />
 <meta name="twitter:description" content="مستودعاتي على GitHub وآخر ما دفعته إليها، يُقرأ مباشرة من GitHub API." />
-<meta name="twitter:image" content="https://github.com/yy01035336255-svg.png?size=512" />
+<meta name="twitter:image" content="https://yy01035336255-svg.github.io/build-log/og.png" />
 <link rel="canonical" href="https://yy01035336255-svg.github.io/build-log/" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23ffc400'/><text x='50' y='50' font-size='58' font-family='sans-serif' font-weight='700' fill='%2315130c' text-anchor='middle' dominant-baseline='central'>ي</text></svg>" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -89,10 +89,10 @@ button{font-family:inherit}
 .live-dot{width:7px;height:7px;border-radius:50%;background:var(--accent-strong);flex:0 0 auto}
 .identity{display:flex;align-items:center;gap:14px;margin:18px 0 14px}
 .avatar{
-  width:62px;height:62px;border-radius:18px;flex:0 0 auto;
-  border:1px solid var(--line);background:var(--surface-hi);object-fit:cover;
-  box-shadow:0 0 0 4px rgba(255,196,0,.16);
+  width:62px;height:62px;border-radius:18px;flex:0 0 auto;display:block;overflow:hidden;
+  border:1px solid var(--accent-strong);background:var(--accent);
 }
+.avatar svg{width:100%;height:100%;display:block}
 .who{min-width:0}
 .name{margin:0;font-size:26px;line-height:1.25;font-weight:700;letter-spacing:-.2px}
 .tagline{margin:0;max-width:56ch;color:var(--muted);font-size:15px}
@@ -272,7 +272,7 @@ time[title]{cursor:help}
     <span class="eyebrow"><span class="live-dot" aria-hidden="true"></span> سجل بناء حي · يُقرأ مباشرة من GitHub</span>
 
     <div class="identity">
-      <img class="avatar" id="avatar" alt="" width="74" height="74" loading="eager" />
+      <span class="avatar" id="avatar" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false"><rect width="100" height="100" rx="26" fill="#ffc400"/><text x="50" y="56" text-anchor="middle" dominant-baseline="central" font-family="IBM Plex Sans Arabic,system-ui,Tahoma,sans-serif" font-size="58" font-weight="700" fill="#15130c">ي</text></svg></span>
       <div class="who">
         <h1 class="name" id="name">يوسف</h1>
       </div>
@@ -453,8 +453,6 @@ time[title]{cursor:help}
   /* ---------- رسم الهوية ---------- */
   function renderProfile(p) {
     if (!p) return;
-    if (p.avatar_url) $("avatar").src = p.avatar_url + "&s=160";
-    $("avatar").alt = "صورة الحساب";
     if (p.name) $("name").textContent = p.name;
     $("gh-link").href = p.html_url || ("https://github.com/" + USER);
     $("stat-repos").textContent = num(p.public_repos);
@@ -839,7 +837,6 @@ time[title]{cursor:help}
       state.profile = {
         login: USER, name: "يوسف", html_url: "https://github.com/" + USER,
         public_repos: 0, followers: 0, created_at: "2026-03-14T00:37:22Z",
-        avatar_url: "https://avatars.githubusercontent.com/u/268068033?v=4"
       };
       state.repos = []; state.events = []; state.at = Date.now();
       paint(false);
