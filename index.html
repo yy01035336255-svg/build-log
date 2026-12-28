@@ -824,8 +824,11 @@ time[title]{cursor:help}
   function paint(fromCache) {
     if (state.profile) renderProfile(state.profile);
     if (state.repos) renderRepos(state.repos);
-    if (state.feed) renderFeed(state.feed);
-    else if (state.events) buildFeed(state.events).then(function (items) { state.feed = items; renderFeed(items); });
+    if (state.feed) {
+      /* الكاش بيتخزّن بالنص النسبي وقتها، فلازم نعيد حسابه وإلا «قبل 3 ساعات» بتفضل زي ما هي بعد يوم */
+      if (fromCache) state.feed.forEach(function (it) { it.time = rel(it.at); });
+      renderFeed(state.feed);
+    } else if (state.events) buildFeed(state.events).then(function (items) { state.feed = items; renderFeed(items); });
     stamp(state.at);
     if (fromCache) $("updated").textContent += " · نسخة محفوظة";
     busy(false);
@@ -905,6 +908,7 @@ time[title]{cursor:help}
 
 </body>
 </html>
+
 
 
 
