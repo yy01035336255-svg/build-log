@@ -421,7 +421,13 @@ time[title]{cursor:help}
       opts.signal = AbortSignal.timeout(TIMEOUT_MS);
     }
     return fetch(url, opts).then(function (r) {
-      if (r.status === 403 || r.status === 429) throw new Error("RATE");
+      if (r.status === 403 || r.status === 429) {
+        /* بنقرا وقت رجوع الحد من هيدر GitHub عشان نقول للزائر يستنى لحد إمتى */
+        var reset = Number(r.headers.get("X-RateLimit-Reset")) * 1000;
+        var limited = new Error("RATE");
+        limited.resetAt = reset > Date.now() ? reset : 0;
+        throw limited;
+      }
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
     }).catch(function (err) {
@@ -782,14 +788,21 @@ time[title]{cursor:help}
     });
   }
 
-  function renderError(which, msg) {
+  function renderError(which, err) {
     var el = $(which === "repos" ? "repo-list" : "feed");
-    el.innerHTML = '<div class="error"><h3>تعذّر تحميل البيانات</h3>' +
-      "<p>" + (msg === "RATE"
-        ? "GitHub حدّد عدد الطلبات من غير تسجيل دخول (٦٠ في الساعة). استنى شوية وجرّب التحديث تاني."
-        : msg === "TIMEOUT"
-          ? "GitHub ما ردّش في الوقت المتوقع (١٢ ثانية). جرّب التحديث تاني."
-          : "الاتصال بـ GitHub فشل. اتأكد من النت وجرّب تاني.") + "</p>" +
+    var code = err && err.message ? err.message : "";
+    var msg;
+    if (code === "RATE") {
+      msg = "GitHub وقف الطلبات من غير تسجيل دخول (٦٠ في الساعة)." +
+        (err.resetAt
+          ? " الحد بيرجع " + clockFmt.format(new Date(err.resetAt)) + "، جرّب التحديث بعديها."
+          : " استنى شوية وجرّب التحديث تاني.");
+    } else if (code === "TIMEOUT") {
+      msg = "GitHub ما ردّش في الوقت المتوقع (١٢ ثانية). جرّب التحديث تاني.";
+    } else {
+      msg = "الاتصال بـ GitHub فشل. اتأكد من النت وجرّب تاني.";
+    }
+    el.innerHTML = '<div class="error"><h3>تعذّر تحميل البيانات</h3><p>' + msg + "</p>" +
       '<button class="btn" type="button" data-retry>إعادة المحاولة</button></div>';
     var retry = el.querySelector("[data-retry]");
     if (retry) retry.addEventListener("click", function () { load(); });
@@ -870,12 +883,12 @@ time[title]{cursor:help}
       var eventsOk = res[2].status === "fulfilled";
       var fresh = reposOk && eventsOk;
       if (profileOk) renderProfile(state.profile);
-      if (reposOk) renderRepos(state.repos); else if (!cached) renderError("repos", String(res[1].reason && res[1].reason.message));
+      if (reposOk) renderRepos(state.repos); else if (!cached) renderError("repos", res[1].reason);
       var feed;
       if (eventsOk) {
         feed = buildFeed(state.events).then(function (items) { state.feed = items; renderFeed(items); });
       } else {
-        if (!cached) renderError("feed", String(res[2].reason && res[2].reason.message));
+        if (!cached) renderError("feed", res[2].reason);
         feed = Promise.resolve();
       }
       return feed.then(function () {
@@ -905,6 +918,7 @@ time[title]{cursor:help}
 
 </body>
 </html>
+
 
 
 
