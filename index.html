@@ -768,8 +768,12 @@ time[title]{cursor:help}
     items.forEach(function (it) { if (it.kind === "push" && it.meta) pushed[it.meta.repo] = true; });
 
     /* بنقرا كوميتات المستودعات اللي ملهاش حدث دفع بس (هي اللي بتطلع
-       في أول السجل باسم «آخر التعديلات»)، عشان الطلبات تفضل في حدود GitHub */
-    var need = (state.repos || []).filter(function (r) { return !pushed[r.full_name]; }).slice(0, REPO_FETCH_LIMIT);
+       في أول السجل باسم «آخر التعديلات»)، عشان الطلبات تفضل في حدود GitHub.
+       لو الأحداث وحدها مليّت السجل، سطور الاحتياطي بتتقص في الآخر أصلًا
+       (بتيجي أقدم من الأحداث)، فبنوفّر قراية الكوميتات دي. */
+    var need = items.length < FEED_LIMIT
+      ? (state.repos || []).filter(function (r) { return !pushed[r.full_name]; }).slice(0, REPO_FETCH_LIMIT)
+      : [];
     var base = need.length ? loadCommits(need) : Promise.resolve({});
 
     return base.then(function (map) {
@@ -905,6 +909,7 @@ time[title]{cursor:help}
 
 </body>
 </html>
+
 
 
 
