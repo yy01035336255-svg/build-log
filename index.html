@@ -577,11 +577,32 @@ time[title]{cursor:help}
         out.kind = "fork"; out.icon = ICONS.fork;
         out.text = "عمل نسخة من " + repoLink(repo);
         break;
-      case "IssuesEvent":
+      case "IssuesEvent": {
+        /* الـ events API بيبعت المشكلة برقمها ولينكها. وكان أي إجراء غير الفتح
+           والقفل (وسم، إسناد، تعديل) بيتكتب «فتح مشكلة» وهو ما فتحش حاجة. */
+        var is = p.issue || {};
+        var issueRef = is.number
+          ? ' <a href="' + esc(is.html_url || ("https://github.com/" + repo + "/issues/" + is.number)) + '" target="_blank" rel="noopener" dir="ltr">#' + esc(is.number) + "</a>"
+          : "";
+        var issueVerb = p.action === "opened" ? "فتح مشكلة"
+          : p.action === "closed" ? "قفل مشكلة"
+            : p.action === "reopened" ? "أعاد فتح مشكلة"
+              : "حدّث مشكلة";
         out.kind = "issue"; out.icon = ICONS.issue;
-        out.text = (p.action === "closed" ? "قفل مشكلة في " : "فتح مشكلة في ") + repoLink(repo) +
-          (p.issue && p.issue.title ? ': <span class="ev-note">' + esc(firstLine(p.issue.title, 60)) + "</span>" : "");
+        out.text = issueVerb + issueRef + " في " + repoLink(repo) +
+          (is.title ? ': <span class="ev-note">' + esc(firstLine(is.title, 60)) + "</span>" : "");
         break;
+      }
+      case "IssueCommentEvent": {
+        var ci = p.issue || {};
+        var ciRef = ci.number
+          ? ' <a href="' + esc(ci.html_url || ("https://github.com/" + repo + "/issues/" + ci.number)) + '" target="_blank" rel="noopener" dir="ltr">#' + esc(ci.number) + "</a>"
+          : "";
+        out.kind = "comment"; out.icon = ICONS.comment;
+        out.text = "علّق على مشكلة" + ciRef + " في " + repoLink(repo) +
+          (ci.title ? ': <span class="ev-note">' + esc(firstLine(ci.title, 60)) + "</span>" : "");
+        break;
+      }
       case "PullRequestEvent": {
         /* الـ events API بيبعت الدمج كـ action:"merged"، وبيبعت القفل لوحده،
            وبيرجّع رقم الطلب بس من غير عنوان — فبنوصّل الرقم بالطلب نفسه. */
@@ -905,6 +926,7 @@ time[title]{cursor:help}
 
 </body>
 </html>
+
 
 
 
