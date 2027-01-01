@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>الصفحة مش موجودة · سجل بناء حي</title>
+<meta name="robots" content="noindex" />
+<meta name="color-scheme" content="light" />
+<meta name="theme-color" content="#ffffff" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23ffc400'/><text x='50' y='50' font-size='58' font-family='sans-serif' font-weight='700' fill='%2315130c' text-anchor='middle' dominant-baseline='central'>ي</text></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#fffdf7; --surface:#fffaeb; --line:#f0e5cc; --text:#15130c;
+  --muted:#5f5a49; --accent:#facc15; --accent-strong:#e0b400; --accent-ink:#6f5200;
+  --radius:18px; --font:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; background:var(--bg); color:var(--text); font-family:var(--font);
+  display:flex; align-items:center; justify-content:center; padding:24px;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{ /* شريط أصفر رفيع زي باقي الموقع */
+  content:""; position:fixed; inset-inline:0; top:0; height:4px; background:var(--accent);
+}
+.wrap{width:100%; max-width:520px}
+.identity{display:flex; align-items:center; gap:12px; margin-bottom:18px}
+.avatar{width:44px; height:44px; flex:0 0 auto; display:block}
+.avatar svg{width:100%; height:100%; display:block; border-radius:14px}
+.name{margin:0; font-size:20px; font-weight:700; line-height:1.2}
+.sub{margin:2px 0 0; font-size:13px; color:var(--muted)}
+.card{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+  padding:28px 24px; box-shadow:0 16px 34px -28px rgba(96,74,0,.5); text-align:center;
+}
+.card .code{
+  margin:0 0 4px; font-size:64px; font-weight:700; line-height:1; letter-spacing:2px;
+  color:var(--accent-strong);
+}
+h2{margin:10px 0 8px; font-size:22px}
+.card p{margin:0; color:var(--muted); font-size:15px; line-height:1.7}
+.cta{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:22px}
+.btn{
+  display:inline-flex; align-items:center; gap:8px; padding:11px 18px; border-radius:999px;
+  font:600 15px/1 var(--font); text-decoration:none; border:1px solid transparent;
+  transition:transform .12s ease, background .12s ease;
+}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--text); color:var(--accent)}
+.btn-ghost{background:transparent; color:var(--text); border-color:var(--line)}
+.btn:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+.footer{
+  display:flex; justify-content:space-between; align-items:center; gap:12px;
+  margin-top:18px; font-size:13px; color:var(--muted);
+}
+.footer a{color:var(--accent-ink); text-decoration:none}
+.footer a:hover{text-decoration:underline}
+@media (max-width:420px){
+  .card{padding:22px 18px}
+  .card .code{font-size:52px}
+  .cta{flex-direction:column}
+  .btn{justify-content:center; width:100%}
+  .footer{flex-direction:column; align-items:flex-start}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="identity">
+    <span class="avatar" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false"><rect width="100" height="100" rx="26" fill="#15130c"/><text x="50" y="56" text-anchor="middle" dominant-baseline="central" font-family="IBM Plex Sans Arabic,system-ui,Tahoma,sans-serif" font-size="58" font-weight="700" fill="#facc15">ي</text></svg></span>
+    <div>
+      <h1 class="name">يوسف</h1>
+      <p class="sub">سجل بناء حي</p>
+    </div>
+  </header>
+
+  <main class="card">
+    <p class="code" aria-hidden="true">٤٠٤</p>
+    <h2>الصفحة مش موجودة</h2>
+    <p>اللينك ده مش على الموقع. يمكن اتغيّر، أو اتكتب غلط، أو الصفحة اتشالت خلاص.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="/build-log/">رجوع للسجل</a>
+      <a class="btn btn-ghost" href="https://github.com/yy01035336255-svg" target="_blank" rel="noopener">الحساب على GitHub</a>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span>سجل البناء · Build Log</span>
+    <a href="https://github.com/yy01035336255-svg/build-log" target="_blank" rel="noopener">الكود على GitHub</a>
+  </footer>
+</div>
+</body>
+</html>
